@@ -1,0 +1,1540 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cartera">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Mi cartera</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: columna única en móvil (cabecera, gráfico, rango, posiciones, distribución);
+   en escritorio dos columnas con las posiciones a la derecha. */
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --card: #1C1C1E;
+  --card-hi: #2C2C2E;
+  --fg: #FFFFFF;
+  --fg2: #8E8E93;
+  --fg3: #636366;
+  --sep: rgba(84, 84, 88, .45);
+  --up: #30D158;
+  --down: #FF453A;
+  --blue: #0A84FF;
+  --glass: rgba(28, 28, 30, .72);
+  --seg-bg: rgba(118, 118, 128, .24);
+  --seg-thumb: #636366;
+  --grid: rgba(235, 235, 245, .08);
+  --flash-up: rgba(48, 209, 88, .20);
+  --flash-down: rgba(255, 69, 58, .20);
+  --pill-up: rgba(48, 209, 88, .16);
+  --pill-down: rgba(255, 69, 58, .16);
+  --pill-flat: rgba(142, 142, 147, .18);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #F2F2F7; --card: #FFFFFF; --card-hi: #FFFFFF; --fg: #000000; --fg2: #6C6C70; --fg3: #AEAEB2;
+    --sep: rgba(60, 60, 67, .22); --up: #1F9D3F; --down: #D70015; --blue: #007AFF;
+    --glass: rgba(249, 249, 249, .76); --seg-bg: rgba(118, 118, 128, .12); --seg-thumb: #FFFFFF;
+    --grid: rgba(60, 60, 67, .09); --flash-up: rgba(48, 209, 88, .22); --flash-down: rgba(255, 69, 58, .18);
+    --pill-up: rgba(48, 209, 88, .18); --pill-down: rgba(255, 69, 58, .13); --pill-flat: rgba(120, 120, 128, .14);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F2F2F7; --card: #FFFFFF; --card-hi: #FFFFFF; --fg: #000000; --fg2: #6C6C70; --fg3: #AEAEB2;
+  --sep: rgba(60, 60, 67, .22); --up: #1F9D3F; --down: #D70015; --blue: #007AFF;
+  --glass: rgba(249, 249, 249, .76); --seg-bg: rgba(118, 118, 128, .12); --seg-thumb: #FFFFFF;
+  --grid: rgba(60, 60, 67, .09); --flash-up: rgba(48, 209, 88, .22); --flash-down: rgba(255, 69, 58, .18);
+  --pill-up: rgba(48, 209, 88, .18); --pill-down: rgba(255, 69, 58, .13); --pill-flat: rgba(120, 120, 128, .14);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 15px/1.35 var(--font); font-variant-numeric: tabular-nums;
+  padding-bottom: 48px; -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+
+/* Barra superior (vidrio) */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px);
+}
+.bar-in {
+  max-width: 1120px; margin: 0 auto; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.bar-r { display: flex; align-items: center; gap: 8px; }
+.title { font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--up); white-space: nowrap; }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--up); animation: pulse 1.8s ease-out infinite; }
+.live.off { color: var(--fg2); }
+.live.off i { background: var(--fg3); animation: none; }
+.lasttick { font-size: 12px; color: var(--fg2); white-space: nowrap; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+
+.mini-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative; background: var(--seg-bg); border-radius: 9px; padding: 2px; }
+.mini-seg button { position: relative; z-index: 1; border: 0; background: none; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; border-radius: 7px; transition: color .25s var(--spring); }
+.mini-seg button[aria-pressed="true"] { color: var(--fg); background: var(--seg-thumb); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.src-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; }
+.rf-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg); cursor: pointer; }
+.rf-btn svg { width: 13px; height: 13px; }
+.rf-btn.busy svg { animation: rfspin .8s linear infinite; }
+.rf-btn:disabled { opacity: .6; cursor: default; }
+@keyframes rfspin { to { transform: rotate(360deg); } }
+@media (max-width: 520px) { .bar-in { align-items: flex-start; padding-top: 8px; padding-bottom: 8px; } .bar-r { flex-wrap: wrap; justify-content: flex-end; } .rf-btn span { display: none; } .rf-btn { padding: 6px 9px; } .rf-btn svg { width: 15px; height: 15px; } }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: min(92vw, 460px); background: var(--seg-bg); color: var(--fg); border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.4; box-shadow: 0 6px 24px rgba(0,0,0,.25); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 50; }
+.src-btn i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); }
+.src-btn.ok i { background: var(--up); }
+.src-btn.part i { background: #FF9F0A; }
+
+/* Estructura */
+.wrap {
+  max-width: 1120px; margin: 0 auto; padding-top: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "hero" "chart" "list" "donut" "news";
+}
+.hero { grid-area: hero; min-width: 0; }
+.chartcol { grid-area: chart; min-width: 0; }
+.list { grid-area: list; min-width: 0; display: grid; gap: 18px; align-content: start; }
+.donutcol { grid-area: donut; min-width: 0; }
+.newscol { grid-area: news; min-width: 0; }
+@media (min-width: 960px) {
+  .wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; row-gap: 14px; grid-template-areas: "hero list" "chart list" "donut list" "news list"; align-items: start; }
+  .hero { padding-top: 10px; }
+}
+
+/* Cabecera */
+.lbl { display: flex; align-items: center; gap: 8px; min-height: 24px; color: var(--fg2); font-size: 15px; font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); color: var(--fg); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.big { font-size: clamp(40px, 11.5vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.dg { display: inline-block; height: 1.1em; overflow: hidden; vertical-align: top; }
+.dg .st { display: flex; flex-direction: column; transition: transform .7s var(--spring); }
+.dg i { display: block; height: 1.1em; font-style: normal; line-height: 1.1; }
+.ch { display: inline-block; height: 1.1em; line-height: 1.1; vertical-align: top; }
+.delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 2px; font-size: 17px; font-weight: 600; min-height: 26px; }
+.delta .sub { color: var(--fg2); font-weight: 500; font-size: 15px; }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--fg2); }
+.notes { display: grid; gap: 4px; margin-top: 8px; }
+.notes p { margin: 0; font-size: 12.5px; color: var(--fg2); display: flex; gap: 8px; align-items: baseline; }
+.notes p::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #FF9F0A; transform: translateY(-1px); }
+.notes p.err::before { background: var(--down); }
+.notes p.err { color: var(--fg); }
+
+/* Gráfico */
+.chart { position: relative; height: clamp(230px, 56vw, 320px); touch-action: pan-y; user-select: none; -webkit-user-select: none; margin: 0 -4px; cursor: crosshair; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pulse { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c, var(--up)); pointer-events: none; display: none; }
+.pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c, var(--up)); animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(3.2); opacity: 0; } }
+.tip { position: absolute; top: 2px; left: 0; display: none; pointer-events: none; padding: 6px 10px; border-radius: 12px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 2px 12px rgba(0,0,0,.18); font-size: 12px; line-height: 1.3; text-align: center; white-space: nowrap; }
+.tip b { display: block; font-size: 13px; font-weight: 700; }
+.tip span { color: var(--fg2); }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 24px; color: var(--fg2); font-size: 14px; pointer-events: none; }
+.hnote { min-height: 18px; margin: 4px 2px 8px; font-size: 12.5px; color: var(--fg2); }
+
+.seg { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); background: var(--seg-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 11px; padding: 2px; }
+.seg .thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 7); border-radius: 9px; background: var(--seg-thumb); box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .45s var(--spring); }
+.seg button { position: relative; z-index: 1; border: 0; background: none; padding: 7px 0; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; transition: color .25s var(--spring); }
+.seg button[aria-pressed="true"] { color: var(--fg); }
+
+/* Lista de posiciones */
+.gtitle { margin: 0 0 8px 16px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg2); display: flex; justify-content: space-between; padding-right: 16px; }
+.group { background: var(--card); border-radius: 22px; overflow: hidden; }
+.row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 56px auto; gap: 12px; align-items: center; width: 100%; padding: 12px 16px; border: 0; background: none; text-align: left; cursor: pointer; transition: background-color .3s var(--spring); }
+.row + .row::before { content: ""; position: absolute; left: 68px; right: 0; top: 0; height: .5px; background: var(--sep); }
+.row[aria-pressed="true"] { background: color-mix(in srgb, var(--blue) 14%, transparent); }
+.row.fu { animation: flashUp .9s var(--spring); }
+.row.fd { animation: flashDown .9s var(--spring); }
+@keyframes flashUp { from { background-color: var(--flash-up); } to { background-color: transparent; } }
+@keyframes flashDown { from { background-color: var(--flash-down); } to { background-color: transparent; } }
+.badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; color: var(--fg); background: color-mix(in srgb, var(--c) 24%, transparent); }
+.meta { min-width: 0; display: grid; gap: 1px; }
+.meta b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta small { font-size: 12.5px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta small.off::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--fg3); margin-right: 5px; vertical-align: 1px; }
+.spark { width: 56px; height: 26px; display: block; }
+.vals { display: grid; gap: 3px; justify-items: end; min-width: 76px; }
+.vals b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.wt { font-size: 12px; color: var(--fg2); min-height: 15px; }
+.pill { font-size: 12.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.up { background: var(--pill-up); } .pill.down { background: var(--pill-down); } .pill.flat { background: var(--pill-flat); color: var(--fg2); }
+@media (max-width: 370px) { .row { grid-template-columns: 36px minmax(0, 1fr) auto; } .spark { display: none; } .badge { width: 36px; height: 36px; } .row + .row::before { left: 64px; } }
+
+/* Distribución */
+.card { background: var(--card); border-radius: 22px; padding: 18px; }
+.card-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.card-h h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.donut { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
+.donut svg { width: 160px; height: 160px; flex: none; }
+.donut circle.seg-arc { fill: none; stroke-width: 20; transition: stroke-dasharray .7s var(--spring), stroke-dashoffset .7s var(--spring); }
+.donut text { fill: var(--fg); text-anchor: middle; font-family: var(--font); }
+.legend { flex: 1 1 180px; min-width: 0; display: grid; gap: 8px; }
+.lg { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.lg i { width: 10px; height: 10px; border-radius: 50%; }
+.lg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg em { font-style: normal; font-weight: 600; }
+
+.foot { grid-column: 1 / -1; margin: 6px 4px 0; font-size: 12px; color: var(--fg2); line-height: 1.5; }
+
+/* Hoja de fuentes */
+.sheet { position: fixed; inset: 0; z-index: 50; display: grid; align-items: end; justify-items: center; background: rgba(0,0,0,.4); }
+.panel { width: min(100%, 560px); max-height: 86%; overflow: auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px max(20px, env(safe-area-inset-left, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)); animation: up .5s var(--spring); }
+@media (min-width: 700px) { .sheet { align-items: center; } .panel { border-radius: 24px; } }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.panel h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.01em; }
+.panel p.lead { margin: 0 0 14px; color: var(--fg2); font-size: 13.5px; }
+.sl { display: grid; gap: 0; background: var(--bg); border-radius: 16px; overflow: hidden; }
+.si { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 12px; padding: 12px 14px; align-items: start; }
+.si + .si { border-top: .5px solid var(--sep); }
+.si i { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; background: var(--fg3); }
+.si.ok i { background: var(--up); } .si.error i { background: var(--down); } .si.connecting i { background: #FF9F0A; }
+.si b { display: block; font-size: 14.5px; }
+.si small { display: block; color: var(--fg2); font-size: 12.5px; word-break: break-word; }
+.keyrow { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.keyrow input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 0; background: var(--bg); color: var(--fg); font: inherit; }
+.btn { border: 0; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; padding: 10px 16px; cursor: pointer; }
+.btn.alt { background: var(--seg-bg); color: var(--fg); }
+.keynote { margin: 8px 2px 0; font-size: 12px; color: var(--fg2); }
+
+/* Noticias */
+.newscol .gtitle { margin-top: 8px; }
+.nw { position: relative; display: grid; gap: 6px; padding: 12px 16px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.nw + .nw::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: .5px; background: var(--sep); }
+.nw:hover, .nw:focus-visible { background: var(--card-hi); outline: none; }
+.nw-top { font-size: 12px; color: var(--fg2); font-weight: 600; letter-spacing: .01em; }
+.nw-t { font-size: 15.5px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nw-b { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.nw-chip { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--seg-bg); color: var(--fg); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.nw-chip .pill { padding: 0; background: none; font-size: 12px; }
+.nw-chip .pill.up { color: var(--up); } .nw-chip .pill.down { color: var(--down); }
+.nw-na { font-weight: 500; color: var(--fg2); }
+.nw-empty { padding: 18px 16px; color: var(--fg2); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* --- Pantalla de contraseña (versión móvil) --- */
+html:not(.pfm-ok) body > *:not(#pfmLock) { visibility: hidden; }
+.pfm-lock { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+  font-family: var(--font); padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
+.pfm-lock[data-wait] .pfm-box { visibility: hidden; }
+.pfm-box { width: 100%; max-width: 340px; text-align: center; }
+.pfm-box svg { width: 56px; height: 56px; color: var(--blue); }
+.pfm-box h1 { font-size: 26px; margin: 10px 0 6px; }
+.pfm-box p { color: var(--fg2); margin: 0 0 20px; font-size: 15px; line-height: 1.4; }
+#pfmPass { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 14px 16px; border-radius: 14px;
+  border: 1px solid var(--sep); background: var(--card); color: var(--fg); text-align: center; letter-spacing: .05em; }
+.pfm-rem { display: flex; gap: 8px; justify-content: center; align-items: center; color: var(--fg2); font-size: 15px; margin: 16px 0; }
+#pfmBtn { width: 100%; font: inherit; font-size: 17px; font-weight: 600; padding: 14px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; cursor: pointer; }
+#pfmBtn:disabled { opacity: .6; }
+.pfm-err { color: var(--down) !important; min-height: 20px; margin: 14px 0 0 !important; }
+.pfm-out { display: block; margin: 8px auto 28px; background: none; border: 0; color: var(--fg2); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="bar-l">
+      <span class="title">Cartera</span>
+      <span class="live off" id="live" role="status"><i></i><span id="liveTxt">SIN CONEXIÓN</span></span>
+      <span class="lasttick" id="lastTick"></span>
+    </div>
+    <div class="bar-r">
+      <div class="mini-seg" role="group" aria-label="Moneda">
+        <button type="button" id="curEUR" data-cur="EUR" aria-pressed="true">EUR</button>
+        <button type="button" id="curUSD" data-cur="USD" aria-pressed="false">USD</button>
+      </div>
+      <button type="button" class="rf-btn" id="instBtn" hidden>Instalar como app</button>
+      <button type="button" class="rf-btn" id="rfBtn" aria-label="Refrescar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg><span>Refrescar</span></button>
+      <button type="button" class="src-btn" id="srcBtn" aria-haspopup="dialog"><i></i><span id="srcTxt">Fuentes</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-live="off">
+    <div class="lbl"><span id="lblTxt">Valor de la cartera</span><button type="button" class="chip" id="selChip" hidden aria-label="Quitar filtro de posición"><span id="selChipTxt"></span><span aria-hidden="true">×</span></button></div>
+    <div class="big" id="big" role="text" aria-label="—"></div>
+    <div class="delta" id="delta"></div>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="chartcol">
+    <div class="chart" id="chart">
+      <canvas id="cv" aria-label="Gráfico del valor de la cartera"></canvas>
+      <div class="pulse" id="pulse"></div>
+      <div class="tip" id="tip"></div>
+      <div class="empty" id="empty"></div>
+    </div>
+    <div class="hnote" id="hnote"></div>
+    <div class="seg" id="seg" role="group" aria-label="Rango de tiempo">
+      <div class="thumb" id="thumb"></div>
+    </div>
+  </section>
+
+  <section class="list" id="list" aria-label="Posiciones"></section>
+
+  <section class="donutcol">
+    <div class="card">
+      <div class="card-h">
+        <h2>Distribución</h2>
+        <div class="mini-seg" role="group" aria-label="Agrupar por">
+          <button type="button" data-mode="asset" aria-pressed="true">Activos</button>
+          <button type="button" data-mode="class" aria-pressed="false">Clases</button>
+        </div>
+      </div>
+      <div class="donut">
+        <svg viewBox="0 0 160 160" role="img" aria-label="Distribución de la cartera"><g id="arcs" transform="rotate(-90 80 80)"></g><text x="80" y="76" id="dTop" font-size="19" font-weight="700"></text><text x="80" y="95" id="dSub" font-size="11" style="fill:var(--fg2)"></text></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="newscol" id="newsCol" hidden aria-label="Noticias">
+    <h2 class="gtitle"><span id="newsTtl">Noticias</span><span id="newsUpd"></span></h2>
+    <div class="group" id="newsList"></div>
+  </section>
+
+  <p class="foot" id="foot">Acciones de la Bolsa de Madrid: precios de TradingView con 15 minutos de retraso, en euros. La variación del día es respecto al cierre anterior y el % de cada acción, respecto a tu precio medio de compra. El total solo suma las acciones con precio válido; nunca se estiman precios. Los gráficos de 1D a Todo se dibujan con unos pocos puntos reales de TradingView, así que son aproximados.</p>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <h2 id="shTitle">Fuentes de datos</h2>
+    <p class="lead">Estado de cada conexión. Si una falla se conserva el último precio válido y se reintenta con espera creciente.</p>
+    <div class="sl" id="srcList"></div>
+    <div class="keyrow">
+      <input id="fhKey" type="password" autocomplete="off" spellcheck="false" placeholder="Clave de Finnhub (opcional)" aria-label="Clave de Finnhub">
+      <button type="button" class="btn" id="fhSave">Guardar</button>
+      <button type="button" class="btn alt" id="shClose">Cerrar</button>
+    </div>
+    <p class="keynote">Con clave, las acciones llegan por WebSocket de Finnhub. Sin clave se consulta TradingView cada 5 s, con 15 minutos de retraso. La clave solo se guarda en este navegador.</p>
+  </div>
+</div>
+
+<script type="text/plain" id="app-code">
+(() => {
+'use strict';
+
+/* =====================================================================
+   CONFIG: cantidades, claves y moneda. Edita solo este bloque.
+   ===================================================================== */
+const CONFIG = {
+  currency: 'EUR',            // 'EUR' | 'USD'
+  finnhubKey: '',             // opcional: WebSocket de Finnhub para las acciones
+  positions: window.__CARTERA_POS || [],
+  classes: { crypto: 'Crypto', stocks: 'Acciones', commodity: 'Materias primas', leveraged: 'Apalancado' },
+  classColors: { crypto: '#0A84FF', stocks: '#BF5AF2', commodity: '#FF9F0A', leveraged: '#F7931A' },
+  poll: { stocks: 5000, finnhubRest: 30000, silver: 10000, fx: 30 * 60 * 1000 },
+  warmupMs: 6000,             // espera a tener todos los precios antes de empezar la serie en vivo
+  maxTicks: 200000
+};
+
+// Intervalos por proveedor: bn Binance, cb Coinbase (segundos), fh Finnhub, gt Gate, by Bybit, bg Bitget, ok OKX
+const RANGES = {
+  live: { label: 'En vivo', name: 'Sesión' },
+  '1D':   { label: '1D',   name: 'Último día',     ms: 864e5,        bn: ['5m', 288],  cb: 300,   fh: '5',  gt: '5m', by: '5',   bg: '5m', ok: '5m' },
+  '1S':   { label: '1S',   name: 'Última semana',  ms: 7 * 864e5,    bn: ['1h', 168],  cb: 3600,  fh: '30', gt: '1h', by: '60',  bg: '1H', ok: '1H' },
+  '1M':   { label: '1M',   name: 'Último mes',     ms: 30 * 864e5,   bn: ['4h', 180],  cb: 21600, fh: '60', gt: '4h', by: '240', bg: '4H', ok: '4H' },
+  '3M':   { label: '3M',   name: 'Últimos 3 meses',ms: 91 * 864e5,   bn: ['1d', 92],   cb: 86400, fh: 'D',  gt: '1d', by: 'D',   bg: '1D', ok: '1D' },
+  '1A':   { label: '1A',   name: 'Último año',     ms: 365 * 864e5,  bn: ['1d', 366],  cb: 86400, fh: 'D',  gt: '1d', by: 'D',   bg: '1D', ok: '1D' },
+  'Todo': { label: 'Todo', name: 'Todo el histórico', ms: 1825 * 864e5, bn: ['1w', 270], cb: 86400, fh: 'W', gt: '7d', by: 'W',   bg: '1W', ok: '1W' }
+};
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } }
+};
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtCache = {};
+function nf(opts) { const k = JSON.stringify(opts); return fmtCache[k] || (fmtCache[k] = new Intl.NumberFormat('es-ES', opts)); }
+const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const hmFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+const dayFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+const dayHmFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const monFmt = new Intl.DateTimeFormat('es-ES', { month: 'short', year: '2-digit' });
+const wdFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric' });
+const backoff = n => Math.min(60000, 1000 * 2 ** n) * (0.8 + Math.random() * 0.4);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+async function fetchJSON(url, timeout = 8000) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const errMsg = e => (e && e.name === 'AbortError') ? 'tiempo de espera agotado' : (e && e.message === 'Failed to fetch' ? 'bloqueado o sin red (CORS/CSP)' : (e && e.message) || 'error');
+
+/* =====================================================================
+   Estado de la cartera
+   ===================================================================== */
+const SRC = {};
+function mkSource(id, label, detail) { return SRC[id] = { id, label, detail, state: 'idle', last: null, err: '', retryAt: 0, show: true }; }
+mkSource('binance', 'Cripto · Binance', 'WebSocket público de Binance (trade y miniTicker de tus criptos)');
+mkSource('stocks', 'Acciones', '');
+mkSource('fhws', 'Acciones · Finnhub WebSocket', 'Operaciones en tiempo real');
+SRC.fhws.show = false;
+mkSource('silver', 'Plata · gold-api.com', 'Spot XAG en USD por onza troy, cada 10 s');
+mkSource('fx', 'USD → EUR', 'open.er-api.com, cada 30 min');
+mkSource('hist', 'Históricos', 'Acciones de Madrid: unos pocos puntos reales de TradingView (aproximados). Se cargan al elegir un rango distinto de En vivo.');
+SRC.hist.show = true;
+mkSource('snap', 'Claude · datos guardados', 'Claude trae precios e históricos y los guarda en este artefacto cuando se lo pides ("actualiza la cartera"). Se usa dentro del visor, donde las conexiones directas están bloqueadas.');
+SRC.snap.show = false;
+const SNAP = { on: false, at: null, hist: {}, seriesDone: false };
+
+const S = {
+  cur: store.get('pf.cur') === 'USD' ? 'USD' : (store.get('pf.cur') === 'EUR' ? 'EUR' : CONFIG.currency),
+  fx: null, fxAt: null,
+  range: 'live', sel: null, scrub: null,
+  ticks: [], ready: false, lastTick: null,
+  mode: 'asset', key: (store.get('pf.fhkey') || CONFIG.finnhubKey || '').trim()
+};
+const A = {}, ORDER = [];
+CONFIG.positions.forEach(p => {
+  A[p.id] = Object.assign({}, p, { price: null, prev: null, ts: null, okAt: null, err: '', log: [], flash: 0 });
+  ORDER.push(p.id);
+});
+const dirty = { chart: true, header: true, rows: new Set(ORDER), weights: true, donut: true, src: true };
+
+function srcOK(s) { s.state = 'ok'; s.last = Date.now(); s.err = ''; s.retryAt = 0; dirty.src = true; }
+function srcFail(s, e, delay) { s.state = 'error'; s.err = errMsg(e); s.retryAt = delay ? Date.now() + delay : 0; dirty.src = true; dirty.rows = new Set(ORDER); }
+const SNAP_FRESH = 30 * 60 * 1000;
+function snapFresh() { return SNAP.on && SNAP.at != null && Date.now() - SNAP.at < SNAP_FRESH; }
+function online(a) { const s = SRC[a.src]; return (s.state === 'ok' && !a.err) || (snapFresh() && a.price != null); }
+
+function total() {
+  let v = 0, n = 0; const miss = [];
+  for (const id of ORDER) { const a = A[id]; if (a.price != null) { v += a.price * a.qty; n++; } else miss.push(id); }
+  return { v, n, miss };
+}
+function dayChange() {
+  let d = 0, base = 0; const skipped = [];
+  for (const id of ORDER) { const a = A[id]; if (a.price == null) continue; if (a.prev > 0) { d += a.qty * (a.price - a.prev); base += a.qty * a.prev; } else skipped.push(id); }
+  return { d, base, skipped };
+}
+function curEff() { return S.cur === 'EUR' && S.fx ? 'EUR' : 'USD'; }
+function conv(usd) { return curEff() === 'EUR' ? usd * S.fx : usd; }
+function fmtMoney(v, dec = 2) { return nf({ style: 'currency', currency: curEff(), minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v); }
+function fmtSigned(v, dec = 2) { return (v > 0 ? '+' : v < 0 ? '−' : '') + fmtMoney(Math.abs(v), dec); }
+function fmtPct(p) { return (p > 0 ? '+' : p < 0 ? '−' : '') + nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(p) * 100) + ' %'; }
+function fmtQty(q) { return nf({ maximumFractionDigits: 2 }).format(q); }
+
+/* Posición apalancada: lo que se guarda como "precio" es su valor (margen + ganancia/pérdida), con qty = 1.
+   Si el precio toca la liquidación, vale 0 y se queda así. */
+function levEq(a, raw) { const L = a.lev; return Math.max(1e-6, L.margin + L.margin * L.x / L.entry * (raw - L.entry)); }
+function levPrice(a, raw) { if (a.liquidated || raw <= a.lev.liq) { a.liquidated = true; return 1e-6; } return levEq(a, raw); }
+function unitPrice(a) { return a.lev ? a.raw : a.price; }
+function unitPrev(a) { return a.lev ? a.rawPrev : a.prev; }
+function setPrev(id, prev) { if (A[id].lev && prev > 0) { A[id].rawPrev = prev; prev = levEq(A[id], prev); } if (prev > 0 && A[id].prev !== prev) { A[id].prev = prev; dirty.header = dirty.donut = true; dirty.rows.add(id); } }
+function allPriced() { return ORDER.every(id => A[id].price != null); }
+let warmTimer = null;
+function startRecording(at) {
+  if (S.ready) return; S.ready = true; clearTimeout(warmTimer);
+  const T = total(); if (T.n) S.ticks.push({ t: typeof at === 'number' ? at : Date.now(), v: T.v });
+  refreshView();
+}
+/* Cada cambio de precio de cualquier activo añade un punto al total. Nunca se descarta un tick. */
+function pushPrice(id, price, at) {
+  const a = A[id]; if (!(price > 0) || !isFinite(price)) return;
+  if (a.lev) { a.raw = price; price = levPrice(a, price); }
+  const now = at || Date.now(); a.okAt = now; a.err = '';
+  if (price === a.price) { return; }
+  a.flash = a.price == null ? 0 : (price > a.price ? 1 : -1);
+  a.price = price; a.ts = now;
+  const up = a.lev ? a.raw : price; a.log.push({ t: now, p: up, v: up });
+  if (a.log.length > CONFIG.maxTicks) a.log.splice(0, a.log.length - CONFIG.maxTicks);
+  S.lastTick = now;
+  dirty.rows.add(id); dirty.weights = dirty.header = dirty.chart = dirty.donut = true;
+  if (!S.ready) { if (allPriced()) startRecording(now); else if (!warmTimer) warmTimer = setTimeout(startRecording, CONFIG.warmupMs); }
+  else {
+    S.ticks.push({ t: now, v: total().v });
+    if (S.ticks.length > CONFIG.maxTicks) S.ticks.splice(0, S.ticks.length - CONFIG.maxTicks);
+  }
+}
+
+/* =====================================================================
+   Capa de datos
+   ===================================================================== */
+/* --- Binance: criptos por WebSocket --- */
+let bnWS = null, bnTries = 0, bnTimer = null, bnWatch = null;
+function connectBinance() {
+  const s = SRC.binance; s.state = 'connecting'; dirty.src = true;
+  let ws;
+  const bnPos = CONFIG.positions.filter(q => q.src === 'binance'), bnId = {}; bnPos.forEach(q => { bnId[q.bn] = q.id; });
+  try { ws = new WebSocket('wss://stream.binance.com:9443/stream?streams=' + bnPos.map(q => q.bn.toLowerCase() + '@trade/' + q.bn.toLowerCase() + '@miniTicker').join('/')); }
+  catch (e) { return binanceDown(e); }
+  bnWS = ws;
+  ws.onopen = () => { bnTries = 0; srcOK(s); armWatch(); };
+  ws.onmessage = ev => {
+    armWatch();
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    const d = m.data || m;
+    const id = bnId[d.s]; if (!id) return;
+    if (d.e === 'trade') { srcOK(s); pushPrice(id, +d.p); }
+    else if (d.e === '24hrMiniTicker') { setPrev(id, +d.o); }
+  };
+  ws.onerror = () => { };
+  ws.onclose = () => { if (bnWS === ws) binanceDown(new Error('conexión cerrada')); };
+}
+function armWatch() { clearTimeout(bnWatch); bnWatch = setTimeout(() => { try { bnWS && bnWS.close(); } catch (e) { } }, 45000); }
+function binanceDown(e) {
+  clearTimeout(bnWatch); bnWS = null;
+  const d = backoff(bnTries++); srcFail(SRC.binance, e, d);
+  clearTimeout(bnTimer); bnTimer = setTimeout(connectBinance, d);
+}
+
+/* --- Sondeo genérico con espera exponencial --- */
+function poller(src, fn, every) {
+  let fails = 0, stopped = false, timer = null;
+  const run = async () => {
+    if (stopped) return;
+    let delay = every;
+    try { await fn(); if (stopped) return; fails = 0; srcOK(src); }
+    catch (e) { if (stopped) return; fails++; delay = Math.max(every, backoff(fails)); srcFail(src, e, delay); }
+    if (!stopped) timer = setTimeout(run, delay);
+  };
+  run();
+  return { stop() { stopped = true; clearTimeout(timer); } };
+}
+
+/* --- Plata --- */
+function startSilver() {
+  poller(SRC.silver, async () => {
+    const j = await fetchJSON('https://api.gold-api.com/price/XAG');
+    if (!(j && j.price > 0)) throw new Error('respuesta sin precio');
+    pushPrice('XAG', +j.price);
+  }, CONFIG.poll.silver);
+}
+
+/* --- Divisas --- */
+function startFX() {
+  const cached = parseFloat(store.get('pf.fx') || ''); if (cached > 0) { S.fx = cached; S.fxAt = +store.get('pf.fxAt') || null; }
+  poller(SRC.fx, async () => {
+    let rate;
+    try { const j = await fetchJSON('https://open.er-api.com/v6/latest/USD'); rate = j && j.rates && j.rates.EUR; }
+    catch (e) { const j = await fetchJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'); rate = j && j.usd && j.usd.eur; }
+    if (!(rate > 0)) throw new Error('tipo de cambio inválido');
+    S.fx = rate; S.fxAt = Date.now(); store.set('pf.fx', String(rate)); store.set('pf.fxAt', String(S.fxAt));
+    dirty.rows = new Set(ORDER); dirty.header = dirty.chart = dirty.donut = dirty.weights = true;
+  }, CONFIG.poll.fx);
+}
+
+/* --- Acciones: Finnhub (con clave) o sondeo público --- */
+const STOCK_IDS = ORDER.filter(id => A[id].src === 'stocks');
+/* Acciones fuera de EE. UU. (tvm distinto de 'america', p. ej. 'spain'): siempre por TradingView, nunca por Finnhub. */
+const isUS = id => !A[id].tvm || A[id].tvm === 'america';
+const US_IDS = STOCK_IDS.filter(isUS), NONUS_IDS = STOCK_IDS.filter(id => !isUS(id));
+/* Precios que llegan en euros (pxCur: 'EUR'): la app trabaja por dentro en USD, así que se pasan a USD con el tipo de cambio.
+   Sin tipo de cambio no hay precio (nunca se estima). */
+function toUsd(a, v) { if (!(v > 0) || a.pxCur !== 'EUR') return v; return S.fx > 0 ? v / S.fx : null; }
+function applyTv(ids, q) {
+  let okN = 0;
+  ids.forEach(id => {
+    const r = q[id], a = A[id];
+    if (!r) { a.err = 'sin datos'; dirty.rows.add(id); return; }
+    const price = toUsd(a, r.price), prev = r.prev != null ? toUsd(a, r.prev) : null;
+    if (price == null) { a.err = 'esperando tipo de cambio'; dirty.rows.add(id); return; }
+    okN++; setPrev(id, prev); pushPrice(id, price);
+  });
+  return okN;
+}
+let stocksPoll = null, fhWS = null, fhTimer = null, fhTries = 0, stocksGen = 0;
+function startStocks() {
+  stocksGen++; const gen = stocksGen;
+  if (stocksPoll) stocksPoll.stop(); stocksPoll = null;
+  clearTimeout(fhTimer); if (fhWS) { const w = fhWS; fhWS = null; try { w.close(); } catch (e) { } }
+  const s = SRC.stocks;
+  s.state = 'idle'; s.err = ''; STOCK_IDS.forEach(id => A[id].err = '');
+  if (S.key) {
+    s.label = 'Acciones · Finnhub'; s.detail = 'Cotizaciones por API REST cada 30 s y operaciones por WebSocket';
+    SRC.fhws.show = true;
+    stocksPoll = poller(s, async () => {
+      const res = await Promise.allSettled(US_IDS.map(id => fetchJSON(`https://finnhub.io/api/v1/quote?symbol=${id}&token=${encodeURIComponent(S.key)}`)));
+      let okN = 0, lastErr = null;
+      res.forEach((r, i) => {
+        const id = US_IDS[i];
+        if (r.status === 'fulfilled' && r.value && r.value.c > 0) { okN++; setPrev(id, r.value.pc); pushPrice(id, r.value.c); }
+        else { A[id].err = r.status === 'rejected' ? errMsg(r.reason) : 'sin datos'; lastErr = r.reason || new Error('sin datos'); dirty.rows.add(id); }
+      });
+      if (NONUS_IDS.length) {
+        try { okN += applyTv(NONUS_IDS, await tvQuotes(NONUS_IDS)); }
+        catch (e) { lastErr = e; NONUS_IDS.forEach(id => { A[id].err = errMsg(e); dirty.rows.add(id); }); }
+      }
+      if (!okN) throw lastErr || new Error('sin datos');
+    }, CONFIG.poll.finnhubRest);
+    connectFinnhub(gen);
+  } else {
+    s.label = 'Acciones · TradingView'; s.detail = 'Sondeo cada 5 s sin clave. Precios con 15 min de retraso. Con clave de Finnhub llegan en tiempo real.';
+    SRC.fhws.show = false;
+    stocksPoll = poller(s, async () => {
+      const okN = applyTv(STOCK_IDS, await tvQuotes(STOCK_IDS));
+      if (!okN) throw new Error('respuesta sin cotizaciones');
+    }, CONFIG.poll.stocks);
+  }
+  dirty.src = true;
+}
+async function tvQuotes(ids) {
+  // Cada acción se pide a su mercado de TradingView (tvm; por defecto 'america').
+  const byMkt = {}; ids.forEach(id => { const m = A[id].tvm || 'america'; (byMkt[m] = byMkt[m] || []).push(id); });
+  const out = {};
+  const res = await Promise.allSettled(Object.keys(byMkt).map(async m => {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch('https://scanner.tradingview.com/' + m + '/scan', {
+        method: 'POST', signal: ctl.signal, cache: 'no-store',
+        body: JSON.stringify({ symbols: { tickers: byMkt[m].map(id => A[id].tv) }, columns: ['close', 'change_abs', 'name'] })
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      (j.data || []).forEach(row => {
+        const id = byMkt[m].find(x => A[x].tv === row.s); const [close, chg] = row.d;
+        if (id && close > 0) out[id] = { price: close, prev: chg != null ? close - chg : null };
+      });
+    } finally { clearTimeout(to); }
+  }));
+  const bad = res.find(r => r.status === 'rejected');
+  if (bad && !Object.keys(out).length) throw bad.reason;
+  return out;
+}
+function connectFinnhub(gen) {
+  const s = SRC.fhws; s.state = 'connecting'; dirty.src = true;
+  let ws;
+  try { ws = new WebSocket('wss://ws.finnhub.io?token=' + encodeURIComponent(S.key)); }
+  catch (e) { return fhDown(e, gen); }
+  fhWS = ws;
+  ws.onopen = () => { fhTries = 0; srcOK(s); US_IDS.forEach(id => ws.send(JSON.stringify({ type: 'subscribe', symbol: id }))); };
+  ws.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.type === 'trade' && Array.isArray(m.data)) { srcOK(s); for (const d of m.data) if (A[d.s]) pushPrice(d.s, +d.p); }
+  };
+  ws.onerror = () => { };
+  ws.onclose = () => { if (fhWS === ws && gen === stocksGen) { fhWS = null; fhDown(new Error('conexión cerrada'), gen); } };
+}
+function fhDown(e, gen) {
+  if (gen !== stocksGen) return;
+  const d = backoff(fhTries++); srcFail(SRC.fhws, e, d);
+  clearTimeout(fhTimer); fhTimer = setTimeout(() => { if (gen === stocksGen) connectFinnhub(gen); }, d);
+}
+
+/* --- Históricos por rango --- */
+const H = {};   // `${id}:${range}` -> { pts, at, loading, err }
+async function binanceKlines(R, a) {
+  const [iv, lim] = R.bn;
+  const j = await fetchJSON(`https://api.binance.com/api/v3/klines?symbol=${a.bn}&interval=${iv}&startTime=${Date.now() - R.ms}&limit=${lim + 5}`);
+  return j.map(k => ({ t: k[0], p: +k[4] }));
+}
+async function coinbaseCandles(R, a) {
+  const g = R.cb, span = 300 * g * 1000, end = Date.now(), start = end - R.ms; const jobs = [];
+  for (let e = end; e > start; e -= span) {
+    const s0 = Math.max(start, e - span);
+    jobs.push(fetchJSON(`https://api.exchange.coinbase.com/products/${a.cb}/candles?granularity=${g}&start=${new Date(s0).toISOString()}&end=${new Date(e).toISOString()}`));
+  }
+  const parts = await Promise.all(jobs);
+  const out = []; parts.forEach(rows => rows.forEach(r => out.push({ t: r[0] * 1000, p: +r[4] })));
+  out.sort((x, y) => x.t - y.t); return out;
+}
+async function finnhubCandles(id, R) {
+  const to = Math.floor(Date.now() / 1000), from = to - Math.floor(R.ms / 1000);
+  const j = await fetchJSON(`https://finnhub.io/api/v1/stock/candle?symbol=${id}&resolution=${R.fh}&from=${from}&to=${to}&token=${encodeURIComponent(S.key)}`);
+  if (j.s !== 'ok') throw new Error('Finnhub sin histórico (plan gratuito)');
+  return j.t.map((t, i) => ({ t: t * 1000, p: j.c[i] }));
+}
+/* Acciones y plata sin clave: futuros perpetuos 24/7 que replican el activo (Gate, Bybit, Bitget, OKX). */
+const byTime = (x, y) => x.t - y.t;
+const venues = {
+  async gate(sym, R) {
+    const to = Math.floor(Date.now() / 1000), from = to - Math.floor(R.ms / 1000);
+    const j = await fetchJSON(`https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=${sym}&interval=${R.gt}&from=${from}&to=${to}`);
+    return j.map(c => ({ t: c.t * 1000, p: +c.c }));
+  },
+  async bybit(sym, R) {
+    const j = await fetchJSON(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${sym}&interval=${R.by}&start=${Date.now() - R.ms}&limit=1000`);
+    if (j.retCode !== 0) throw new Error(j.retMsg);
+    return j.result.list.map(k => ({ t: +k[0], p: +k[4] })).sort(byTime);
+  },
+  async bitget(sym, R) {
+    const now = Date.now(), span = Math.min(R.ms, 88 * 864e5);   // Bitget limita la ventana a 90 días
+    const j = await fetchJSON(`https://api.bitget.com/api/v2/mix/market/candles?symbol=${sym}&productType=USDT-FUTURES&granularity=${R.bg}&startTime=${now - span}&endTime=${now}&limit=1000`);
+    if (j.code !== '00000') throw new Error(j.msg);
+    return j.data.map(k => ({ t: +k[0], p: +k[4] })).sort(byTime);
+  },
+  async okx(sym, R) {
+    if (R.ms > 200 * 864e5) throw new Error('rango largo');
+    const j = await fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${sym}&bar=${R.ok}&limit=300`);
+    if (j.code !== '0') throw new Error(j.msg);
+    return j.data.map(k => ({ t: +k[0], p: +k[4] })).filter(p => p.t >= Date.now() - R.ms).sort(byTime);
+  }
+};
+/* Último recurso para una acción sin futuros (AREC): puntos sueltos a partir de las variaciones de TradingView. */
+async function tvPerfHist(a, R) {
+  const cols = ['close', 'change_abs', 'Perf.W', 'Perf.1M', 'Perf.3M', 'Perf.6M', 'Perf.Y', 'Perf.5Y'];
+  const r = await fetch('https://scanner.tradingview.com/' + (a.tvm || 'america') + '/scan', { method: 'POST', cache: 'no-store', body: JSON.stringify({ symbols: { tickers: [a.tv] }, columns: cols }) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(), d = j.data && j.data[0] && j.data[0].d; if (!d || !(d[0] > 0)) throw new Error('sin datos');
+  const now = Date.now(), close = d[0], D = 864e5, pts = [];
+  if (d[1] != null) pts.push({ t: now - D, p: close - d[1] });
+  [[7, 2], [30, 3], [91, 4], [182, 5], [365, 6], [1825, 7]].forEach(([days, i]) => { if (d[i] != null && d[i] > -100) pts.push({ t: now - days * D, p: close / (1 + d[i] / 100) }); });
+  const out = pts.filter(p => p.p > 0 && p.t >= now - R.ms * 1.02).sort(byTime); out.push({ t: now, p: close });
+  if (out.length < 2) throw new Error('sin puntos en este rango');
+  if (a.pxCur === 'EUR') { if (!(S.fx > 0)) throw new Error('sin tipo de cambio'); out.forEach(p => { p.p = p.p / S.fx; }); }
+  out.approx = true; return out;
+}
+let FH_NO_CANDLES = false;
+async function loadHist(a, r) {
+  const R = RANGES[r];
+  if (a.src === 'binance') { try { return await binanceKlines(R, a); } catch (e) { return await coinbaseCandles(R, a); } }
+  if (a.src === 'stocks' && S.key && !FH_NO_CANDLES && isUS(a.id)) { try { return await finnhubCandles(a.id, R); } catch (e) { if (/plan|403|sin hist/i.test(String((e && e.message) || e))) FH_NO_CANDLES = true; /* cae a futuros perpetuos */ } }
+  // Se consultan todos los proveedores disponibles y se queda el que tiene más historia.
+  let last = new Error('sin histórico'), best = null;
+  await Promise.all(['gate', 'bybit', 'bitget', 'okx'].map(async v => {
+    const sym = a.perp && a.perp[v]; if (!sym) return;
+    try {
+      const pts = (await venues[v](sym, R)).filter(p => p.p > 0);
+      if (pts.length >= 2 && (!best || pts[0].t < best[0].t)) best = pts;
+    } catch (e) { last = e; }
+  }));
+  if (best) {
+    // Los futuros de algunas acciones son recientes: el tramo anterior se completa con puntos reales de TradingView.
+    if (a.tv && R.ms > 7 * 864e5 && best[0].t > Date.now() - R.ms * 0.92) {
+      try {
+        const old = (await tvPerfHist(a, R)).filter(p => p.t < best[0].t - 36e5);
+        if (old.length) { const out = old.concat(best); out.approx = true; return out; }
+      } catch (e) { /* se queda con el tramo de futuros */ }
+    }
+    return best;
+  }
+  if (a.tv) return await tvPerfHist(a, R);
+  throw last;
+}
+function histIds() { return S.sel ? [S.sel] : ORDER.filter(id => !A[id].lev); }
+/* Modo datos de Claude: los históricos vienen de documentos guardados en el artefacto (pares t,p aplanados) */
+function toPts(flat) { const o = []; for (let i = 0; i + 1 < flat.length; i += 2) o.push({ t: flat[i], p: flat[i + 1] }); return o; }
+function applySnapHist(r) {
+  const d = SNAP.hist[r], now = Date.now();
+  for (const id of ORDER) {
+    const key = id + ':' + r;
+    if (!d) { H[key] = { loading: true, at: now }; continue; }
+    const e = d.assets && d.assets[id];
+    if (e && e.pts && e.pts.length >= 4) { const pts = toPts(e.pts); if (e.approx) pts.approx = true; H[key] = { pts, at: now }; }
+    else H[key] = { err: 'sin datos', at: now };
+  }
+  histStatus(); refreshView();
+}
+function ensureHistory(r) {
+  if (r === 'live') return;
+  if (SNAP.on) { applySnapHist(r); return; }
+  for (const id of histIds()) {
+    const key = id + ':' + r, h = H[key], now = Date.now();
+    if (h && (h.loading || (h.pts && now - h.at < 180000) || (h.err && now - h.at < 60000))) continue;
+    H[key] = { loading: true, at: now };
+    loadHist(A[id], r).then(pts => { H[key] = { pts, at: Date.now() }; }, e => { H[key] = { err: errMsg(e), at: Date.now() }; })
+      .finally(() => { histStatus(); refreshView(); });
+  }
+  histStatus();
+}
+function histStatus() {
+  const s = SRC.hist; let loading = 0, ok = 0, bad = []; const r = S.range;
+  if (r === 'live') { s.state = 'idle'; s.err = ''; dirty.src = true; return; }
+  for (const id of histIds()) { const h = H[id + ':' + r]; if (!h) continue; if (h.loading) loading++; else if (h.pts) ok++; else bad.push(id + ' (' + h.err + ')'); }
+  s.state = loading ? 'connecting' : (ok ? 'ok' : (bad.length ? 'error' : 'idle'));
+  s.err = bad.length ? 'Sin histórico de ' + bad.join(', ') : '';
+  s.last = ok ? Date.now() : s.last; dirty.src = true;
+}
+
+/* =====================================================================
+   Vista del gráfico (serie mostrada)
+   ===================================================================== */
+let VIEW = { pts: [], id: 0, partial: null, loading: false, miss: [] }, viewSeq = 0;
+function refreshView() {
+  const r = S.range, sel = S.sel && A[S.sel];
+  if (r === 'live') {
+    VIEW = { id: ++viewSeq, live: true, pts: sel ? sel.log : S.ticks, partial: null, loading: false, miss: [], mm: { n: 0, min: Infinity, max: -Infinity }, samp: null };
+  } else {
+    VIEW = buildHistView();
+  }
+  S.scrub = null; dirty.chart = dirty.header = true;
+}
+function buildHistView() {
+  const r = S.range, ids = histIds(); const inc = [], miss = []; let loading = false;
+  for (const id of ids) {
+    const h = H[id + ':' + r];
+    if (h && h.pts && h.pts.length >= 2) inc.push(id); else { miss.push(id); if (!h || h.loading) loading = true; }
+  }
+  const base = { id: ++viewSeq, live: false, miss, loading, partial: (inc.length && inc.length < ids.length) ? inc : null, mm: { n: 0, min: Infinity, max: -Infinity }, samp: null, notes: [S.sel ? 'El eje muestra el precio del activo.' : 'Histórico calculado con tus cantidades actuales, sin la posición apalancada de BTC (no consta desde cuándo está abierta).'] };
+  if (!inc.length) return Object.assign(base, { pts: [], tailV: () => null });
+  const firsts = inc.map(id => H[id + ':' + r].pts[0].t), start = Math.max(...firsts), minFirst = Math.min(...firsts);
+  if (start - minFirst > RANGES[r].ms * 0.05) base.notes.push('Rango acortado desde ' + dayFmt.format(new Date(start)) + ': antes no hay datos de ' + inc.filter(id => H[id + ':' + r].pts[0].t === start).join(', ') + '.');
+  const approx = inc.filter(id => H[id + ':' + r].pts.approx);
+  if (approx.length) base.notes.push(approx.join(', ') + ': parte del histórico son puntos sueltos de TradingView unidos con rectas.');
+  const times = new Set();
+  inc.forEach(id => H[id + ':' + r].pts.forEach(p => { if (p.t >= start) times.add(p.t); }));
+  const T = [...times].sort((x, y) => x - y);
+  const ptr = {}, last = {}; inc.forEach(id => { ptr[id] = 0; last[id] = null; });
+  const pts = [];
+  for (const t of T) {
+    let v = 0;
+    for (const id of inc) {
+      const arr = H[id + ':' + r].pts; let i = ptr[id];
+      while (i < arr.length && arr[i].t <= t) { last[id] = arr[i].p; i++; }
+      ptr[id] = i; let p = last[id];
+      if (arr.approx && i > 0 && i < arr.length) { const q0 = arr[i - 1], q1 = arr[i]; p = q0.p + (q1.p - q0.p) * (t - q0.t) / (q1.t - q0.t); }
+      v += (p || 0) * (S.sel ? 1 : A[id].qty);
+    }
+    pts.push({ t, v });
+  }
+  const tailV = () => { let v = 0; for (const id of inc) { const a = A[id], u = S.sel ? unitPrice(a) : a.price; v += (u != null ? u : last[id]) * (S.sel ? 1 : a.qty); } return v; };
+  return Object.assign(base, { pts, tailV });
+}
+function ptAt(i) { const n = VIEW.pts.length; return i < n ? VIEW.pts[i] : tailPt(); }
+function tailPt() {
+  const pts = VIEW.pts, now = Date.now();
+  if (VIEW.live) return { t: Math.max(now, pts.length ? pts[pts.length - 1].t : now), v: pts.length ? pts[pts.length - 1].v : 0 };
+  const v = VIEW.tailV ? VIEW.tailV() : null;
+  return { t: Math.max(now, pts.length ? pts[pts.length - 1].t : now), v: v == null ? pts[pts.length - 1].v : v };
+}
+function viewLen() { return VIEW.pts.length + 1; }
+
+/* =====================================================================
+   Render: cabecera con dígitos rodantes
+   ===================================================================== */
+const bigEl = $('#big');
+function setRolling(el, text) {
+  if (el._text === text) return; el._text = text; el.setAttribute('aria-label', text);
+  const chars = [...text], sig = chars.map(c => /\d/.test(c) ? 'd' : c).join('');
+  if (el._sig !== sig) {
+    el.textContent = ''; el._nodes = [];
+    for (const c of chars) {
+      if (/\d/.test(c)) {
+        const w = document.createElement('span'); w.className = 'dg'; w.setAttribute('aria-hidden', 'true');
+        const st = document.createElement('span'); st.className = 'st';
+        for (let d = 0; d < 10; d++) { const i = document.createElement('i'); i.textContent = d; st.appendChild(i); }
+        w.appendChild(st); el.appendChild(w); el._nodes.push(st);
+      } else { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); el._nodes.push(null); }
+    }
+    el._sig = sig;
+  }
+  chars.forEach((c, i) => { const st = el._nodes[i]; if (st) st.style.transform = `translateY(${-(+c) * 10}%)`; });
+}
+function timeLong(t) { const d = new Date(t); return S.range === 'live' || S.range === '1D' ? timeFmt.format(d) : dayHmFmt.format(d); }
+
+function renderHeader() {
+  const sel = S.sel && A[S.sel], T = total();
+  // Con un activo elegido la gráfica es su precio, pero arriba sigue el valor de mi posición
+  // (BTC apalancado: el precio de BTC del punto se convierte en el valor de la posición con la fórmula del apalancamiento).
+  const pv = v => !sel ? v : sel.lev ? (v <= sel.lev.liq ? 1e-6 : levEq(sel, v)) : v * sel.qty, pdec = 2;
+  const dv = (a, b) => pv(a) - pv(b), pc = (a, b) => { const base = pv(b); return base > 1e-3 ? (pv(a) - base) / base : null; };
+  let usd = null, d = null, pct = null, sub = '', label = sel ? sel.name : 'Valor de la cartera';
+  if (VIEW.partial && !sel) label = 'Histórico parcial: ' + VIEW.partial.join(', ');
+  const n = VIEW.pts.length ? viewLen() : 0;
+  if (S.scrub && n > 1) {
+    const p = ptAt(S.scrub.i), f = ptAt(0);
+    usd = pv(p.v); d = dv(p.v, f.v); pct = pc(p.v, f.v); sub = timeLong(p.t);
+  } else if (S.range === 'live') {
+    if (sel) {
+      if (sel.price != null) { usd = sel.price * sel.qty; if (sel.prev > 0) { d = sel.qty * (sel.price - sel.prev); pct = sel.price / sel.prev - 1; } }
+    } else if (T.n) { usd = T.v; const dc = dayChange(); if (dc.base > 0) { d = dc.d; pct = d / dc.base; } }
+    sub = 'Hoy';
+  } else if (n > 1) {
+    const f = ptAt(0), l = tailPt(); usd = pv(l.v); d = dv(l.v, f.v); pct = pc(l.v, f.v); sub = RANGES[S.range].name;
+  }
+  $('#lblTxt').textContent = label;
+  setRolling(bigEl, usd == null ? '—' : fmtMoney(conv(usd), pdec));
+  const de = $('#delta');
+  if (d == null) { de.innerHTML = '<span class="sub">' + (usd == null ? 'Sin datos todavía' : 'Variación no disponible') + '</span>'; }
+  else {
+    const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+    de.innerHTML = '<span class="' + cls + '">' + fmtSigned(conv(d), pdec) + (pct != null ? ' (' + fmtPct(pct) + ')' : '') + '</span><span class="sub">' + sub + '</span>';
+  }
+  $('#selChip').hidden = !sel; if (sel) $('#selChipTxt').textContent = sel.id;
+
+  const notes = [];
+  const live = ORDER.some(id => online(A[id]));
+  if (!live && T.n === 0) notes.push(['err', 'Sin conexión con ninguna fuente de datos. Si lo ves dentro del visor de artefactos, ese visor bloquea las conexiones externas: abre cartera.html en tu navegador para ver datos en vivo. Si ya lo hiciste, puede que no haya red. Se reintenta automáticamente; abre Fuentes para ver el detalle.']);
+  else {
+    if (T.miss.length) notes.push(['', 'Sin precio: ' + T.miss.join(', ') + '. El total solo suma los activos con precio.']);
+    const dc = dayChange(); if (dc.skipped.length && S.range === 'live') notes.push(['', 'La variación del día no incluye ' + dc.skipped.join(', ') + ' (sin cierre anterior).']);
+  }
+  if (SNAP.on && SNAP.at && Date.now() - SNAP.at > 6 * 60 * 1000) notes.push(['', 'Los datos son de las ' + hmFmt.format(new Date(SNAP.at)) + '. Son los últimos datos guardados. Para actualizarlos, pídeselo a Claude ("actualiza la cartera"); el histórico se mantiene.']);
+  if (S.cur === 'EUR' && !S.fx) notes.push(['', 'Tipo de cambio EUR no disponible: se muestra en USD.']);
+  else if (S.cur === 'EUR' && S.fxAt && Date.now() - S.fxAt > 2 * 3600e3) notes.push(['', 'Tipo de cambio de ' + dayHmFmt.format(new Date(S.fxAt)) + ' (sin actualizar).']);
+  const nk = notes.map(x => x[0] + '|' + x[1]).join('\n');
+  if (nk !== renderHeader._nk) { renderHeader._nk = nk; $('#notes').innerHTML = notes.map(x => '<p class="' + x[0] + '">' + x[1] + '</p>').join(''); }
+
+  // Nota de histórico
+  let hn = '';
+  if (S.range !== 'live') {
+    if (VIEW.loading) hn = 'Cargando histórico…';
+    else if (!VIEW.pts.length) hn = 'No hay histórico disponible para este rango.';
+    else {
+      const parts = [];
+      if (VIEW.miss.length) parts.push('Sin histórico de ' + VIEW.miss.join(', ') + '. El gráfico solo suma ' + (VIEW.partial ? VIEW.partial.join(', ') : 'los activos con datos') + '.');
+      hn = parts.concat(VIEW.notes || []).join(' ');
+    }
+  }
+  $('#hnote').textContent = hn;
+  const em = $('#empty');
+  em.textContent = VIEW.pts.length >= 2 ? '' : (S.range === 'live' ? (live || T.n ? 'Esperando los primeros ticks…' : 'Sin datos: no hay conexión con ninguna fuente.') : (VIEW.loading ? 'Cargando…' : 'Sin datos para este rango.'));
+
+  // Barra superior
+  const direct = ORDER.some(id => SRC[A[id].src].state === 'ok'), isLive = direct || snapFresh();
+  const lv = $('#live'); lv.classList.toggle('off', !isLive); $('#liveTxt').textContent = !isLive ? (SNAP.on ? 'DATOS GUARDADOS' : 'SIN CONEXIÓN') : (direct ? 'LIVE' : 'ACTUALIZADO');
+  $('#lastTick').textContent = S.lastTick ? 'Último tick ' + timeFmt.format(new Date(S.lastTick)) : '';
+  const okN = Object.values(SRC).filter(s => s.show && s.id !== 'hist' && s.state === 'ok').length, allN = Object.values(SRC).filter(s => s.show && s.id !== 'hist').length;
+  const sb = $('#srcBtn'); sb.className = 'src-btn' + (okN === allN ? ' ok' : okN ? ' part' : ''); $('#srcTxt').textContent = okN + '/' + allN + ' fuentes';
+  $('#curEUR').setAttribute('aria-pressed', S.cur === 'EUR'); $('#curUSD').setAttribute('aria-pressed', S.cur === 'USD');
+}
+
+/* =====================================================================
+   Render: lista de posiciones con sparklines
+   ===================================================================== */
+const ROWS = {}, GROUPS = {};
+function buildList() {
+  const host = $('#list'); host.textContent = '';
+  for (const cls of Object.keys(CONFIG.classes)) {
+    const ids = ORDER.filter(id => A[id].cls === cls); if (!ids.length) continue;
+    const sec = document.createElement('div');
+    sec.innerHTML = '<h2 class="gtitle" style="font-size:13px"><span>' + CONFIG.classes[cls] + '</span><span data-cls="' + cls + '"></span></h2><div class="group"></div>';
+    const g = $('.group', sec); GROUPS[cls] = g;
+    for (const id of ids) {
+      const a = A[id], b = document.createElement('button');
+      b.type = 'button'; b.className = 'row'; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--c', a.color);
+      b.innerHTML = '<span class="badge">' + a.id + '</span><span class="meta"><b>' + a.id + '</b><small class="nm">' + a.name + '</small><small class="ln"></small></span><canvas class="spark" width="112" height="52"></canvas><span class="vals"><b class="val"></b><span class="pill flat chg">—</span><small class="wt"></small></span>';
+      b.addEventListener('click', () => selectAsset(id));
+      b.addEventListener('animationend', () => b.classList.remove('fu', 'fd'));
+      g.appendChild(b);
+      ROWS[id] = { row: b, ln: $('.ln', b), val: $('.val', b), chg: $('.chg', b), wt: $('.wt', b), sp: $('.spark', b), cache: {} };
+    }
+    host.appendChild(sec);
+  }
+}
+function setTxt(r, k, el, v) { if (r.cache[k] !== v) { r.cache[k] = v; el.textContent = v; } }
+function renderRow(a, T) {
+  const r = ROWS[a.id]; if (!r) return;
+  const val = a.price != null ? a.price * a.qty : null, on = online(a);
+  setTxt(r, 'val', r.val, val == null ? '—' : fmtMoney(conv(val), 2));
+  const unit = a.unit ? ' ' + a.unit : '';
+  const ln = $('.ln', r.row);
+  let line = fmtQty(a.qty) + unit + (a.price != null ? ' × ' + fmtMoney(conv(a.price), a.dec) : '');
+  let off = false;
+  if (a.lev) {
+    const L = a.lev;
+    line = a.liquidated ? 'LIQUIDADA · BTC tocó ' + nf({ maximumFractionDigits: 0 }).format(L.liq) + ' $' : (a.raw != null ? 'BTC ' + nf({ maximumFractionDigits: 0 }).format(a.raw) + ' $ · liq. ' + nf({ maximumFractionDigits: 0 }).format(L.liq) + ' $ (' + fmtPct(L.liq / a.raw - 1) + ')' : '');
+    off = !!a.liquidated;
+  }
+  if (!on) { off = true; line = a.price != null ? 'Sin conexión · ' + timeFmt.format(new Date(a.ts)) : 'Sin conexión'; }
+  setTxt(r, 'wt', r.wt, (on || a.price != null) && val != null && T.v > 0 ? nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(val / T.v * 100) + ' % peso' : '');
+  setTxt(r, 'ln', ln, line); ln.className = 'ln' + (off ? ' off' : '');
+  // El porcentaje de cada posición es lo que ha subido o bajado respecto a su precio medio de compra
+  // (si no hay precio de compra, la variación del día).
+  const costUsd = !(a.cost > 0) ? 0 : a.costCur === 'EUR' ? (S.fx > 0 ? a.cost / S.fx : 0) : a.cost;
+  if (costUsd > 0 && a.price != null) {
+    const p = a.price / costUsd - 1, cls = p > 0.00005 ? 'up' : p < -0.00005 ? 'down' : 'flat';
+    setTxt(r, 'chg', r.chg, fmtPct(p)); if (r.cache.chgc !== cls) { r.cache.chgc = cls; r.chg.className = 'pill chg ' + cls; }
+    const hoy = a.prev > 0 ? ' Hoy: ' + fmtPct(a.price / a.prev - 1) + '.' : '';
+    r.chg.title = 'Respecto al precio medio de compra (' + nf({ minimumFractionDigits: 2, maximumFractionDigits: a.cost < 0.1 ? 4 : 2 }).format(a.cost) + (a.costCur === 'EUR' ? ' €' : ' $') + ').' + hoy;
+    if (a.lev) r.chg.title = 'Sobre tu margen de ' + a.lev.margin + ' $ (BTC entró a ' + nf({ maximumFractionDigits: 0 }).format(a.lev.entry) + ' $, ×' + a.lev.x + ').' + hoy;
+  } else if (a.prev > 0 && a.price != null) {
+    const p = a.price / a.prev - 1, cls = p > 0.00005 ? 'up' : p < -0.00005 ? 'down' : 'flat';
+    setTxt(r, 'chg', r.chg, fmtPct(p)); if (r.cache.chgc !== cls) { r.cache.chgc = cls; r.chg.className = 'pill chg ' + cls; }
+    r.chg.title = 'Variación de hoy';
+  } else { setTxt(r, 'chg', r.chg, '—'); if (r.cache.chgc !== 'flat') { r.cache.chgc = 'flat'; r.chg.className = 'pill chg flat'; } }
+  r.row.setAttribute('aria-label', a.id + ', ' + a.name + ', ' + (val == null ? 'sin precio' : fmtMoney(conv(val), 2)));
+  if (a.flash && !reduceMotion) { r.row.classList.remove('fu', 'fd'); void r.row.offsetWidth; r.row.classList.add(a.flash > 0 ? 'fu' : 'fd'); }
+  a.flash = 0;
+  drawSpark(a, r.sp);
+}
+function drawSpark(a, cv) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
+  const st = getComputedStyle(document.documentElement);
+  const pts = a.log.slice(-80);
+  if (pts.length < 2) { c.setLineDash([3, 4]); c.strokeStyle = st.getPropertyValue('--fg3').trim() || '#636366'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, h / 2); c.lineTo(w - 4, h / 2); c.stroke(); return; }
+  let mn = Infinity, mx = -Infinity; pts.forEach(p => { if (p.p < mn) mn = p.p; if (p.p > mx) mx = p.p; });
+  const span = (mx - mn) || mn * 0.001 || 1, up = pts[pts.length - 1].p >= pts[0].p;
+  c.strokeStyle = st.getPropertyValue(up ? '--up' : '--down').trim(); c.lineWidth = 2.4; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath();
+  pts.forEach((p, i) => { const x = 3 + i / (pts.length - 1) * (w - 6), y = h - 4 - (p.p - mn) / span * (h - 8); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+}
+/* Dentro de cada grupo, las posiciones van de mayor a menor peso (las sin precio, al final). */
+function sortRows() {
+  const val = id => { const a = A[id]; return a.price != null ? a.price * a.qty : -1; };
+  for (const cls in GROUPS) {
+    const g = GROUPS[cls], cur = [...g.children];
+    const want = ORDER.filter(id => A[id].cls === cls).sort((x, y) => val(y) - val(x));
+    if (want.some((id, i) => cur[i] !== ROWS[id].row)) want.forEach(id => g.appendChild(ROWS[id].row));
+  }
+}
+function renderRows() {
+  if (dirty.weights) sortRows();
+  const T = total();
+  const ids = dirty.weights ? ORDER : [...dirty.rows];
+  ids.forEach(id => renderRow(A[id], T));
+  for (const cls of Object.keys(CONFIG.classes)) {
+    const el = $('[data-cls="' + cls + '"]'); if (!el) continue;
+    let v = 0; ORDER.forEach(id => { const a = A[id]; if (a.cls === cls && a.price != null) v += a.price * a.qty; });
+    el.textContent = v > 0 ? fmtMoney(conv(v), 2) : '';
+  }
+  dirty.rows.clear(); dirty.weights = false;
+}
+function selectAsset(id) {
+  S.sel = S.sel === id ? null : id;
+  for (const k of ORDER) ROWS[k].row.setAttribute('aria-pressed', String(S.sel === k));
+  ensureHistory(S.range); refreshView(); if (typeof renderNews === 'function') renderNews();
+}
+$('#selChip').addEventListener('click', () => selectAsset(S.sel));
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (S.sel) selectAsset(S.sel); } });
+
+/* =====================================================================
+   Render: donut
+   ===================================================================== */
+const PAL = {};
+function renderDonut() {
+  const items = [];
+  if (S.mode === 'asset') ORDER.forEach(id => { const a = A[id]; if (a.price != null) items.push({ k: id, label: id, v: a.price * a.qty, c: a.color }); });
+  else Object.keys(CONFIG.classes).forEach(cls => { let v = 0; ORDER.forEach(id => { const a = A[id]; if (a.cls === cls && a.price != null) v += a.price * a.qty; }); if (v > 0) items.push({ k: cls, label: CONFIG.classes[cls], v, c: CONFIG.classColors[cls] }); });
+  const tot = items.reduce((s, x) => s + x.v, 0), g = $('#arcs'), R = 60, C = 2 * Math.PI * R;
+  const keys = items.map(x => S.mode + x.k).join();
+  if (g._keys !== keys) { g._keys = keys; g.textContent = ''; items.forEach(x => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'seg-arc'); c.setAttribute('cx', 80); c.setAttribute('cy', 80); c.setAttribute('r', R); c.setAttribute('stroke', x.c); c.setAttribute('stroke-dasharray', '0 ' + C); x._new = true; g.appendChild(c); }); }
+  let acc = 0; const circles = g.children;
+  items.forEach((x, i) => { const len = tot ? x.v / tot * C : 0, gap = items.length > 1 ? 2 : 0, c = circles[i]; if (!c) return; c.setAttribute('stroke-dasharray', Math.max(0, len - gap) + ' ' + (C - Math.max(0, len - gap))); c.setAttribute('stroke-dashoffset', -acc); acc += len; });
+  if (!tot) { g._keys = ''; g.textContent = ''; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', 80); c.setAttribute('cy', 80); c.setAttribute('r', R); c.setAttribute('fill', 'none'); c.setAttribute('stroke', 'var(--seg-bg)'); c.setAttribute('stroke-width', 20); g.appendChild(c); }
+  const top = items.slice().sort((a, b) => b.v - a.v)[0];
+  $('#dTop').textContent = top ? nf({ maximumFractionDigits: 0 }).format(top.v / tot * 100) + ' %' : '—';
+  $('#dSub').textContent = top ? top.label : 'sin datos';
+  const lg = $('#legend'), lk = keys + '|' + curEff();
+  const html = items.slice().sort((a, b) => b.v - a.v).map(x => '<div class="lg"><i style="background:' + x.c + '"></i><span>' + x.label + '</span><em>' + nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x.v / tot * 100) + ' % · ' + fmtMoney(conv(x.v), 2) + '</em></div>').join('');
+  if (lg._html !== html) { lg._html = html; lg.innerHTML = html || '<span style="color:var(--fg2);font-size:14px">Sin precios todavía.</span>'; }
+}
+
+/* =====================================================================
+   Render: gráfico (canvas propio)
+   ===================================================================== */
+const cv = $('#cv'), ctx = cv.getContext('2d'), chartEl = $('#chart'), pulseEl = $('#pulse'), tipEl = $('#tip');
+let CW = 0, CH = 0, DPR = 1;
+const PADL = 4, PADR = 54, PADT = 46, PADB = 24;
+const dom = { y0: 0, y1: 1, vid: -1 };
+let pop = 0, lastScrubI = -1;
+function resizeChart() {
+  const r = chartEl.getBoundingClientRect(); CW = r.width; CH = r.height; DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); dirty.chart = true;
+}
+new ResizeObserver(resizeChart).observe(chartEl);
+
+function sampled() {
+  const pts = VIEW.pts, n = pts.length, plotW = Math.max(1, CW - PADL - PADR), k = Math.max(1, Math.ceil(n / (plotW * 1.5)));
+  const sm = VIEW.samp;
+  if (sm && sm.n === n && sm.k === k) return sm.arr;
+  const arr = []; for (let i = 0; i < n; i += k) arr.push(pts[i]);
+  if (n && arr[arr.length - 1] !== pts[n - 1]) arr.push(pts[n - 1]);
+  VIEW.samp = { n, k, arr }; return arr;
+}
+function minmax(tail) {
+  const mm = VIEW.mm, pts = VIEW.pts;
+  for (let i = mm.n; i < pts.length; i++) { const v = pts[i].v; if (v < mm.min) mm.min = v; if (v > mm.max) mm.max = v; }
+  mm.n = pts.length;
+  return [Math.min(mm.min, tail.v), Math.max(mm.max, tail.v)];
+}
+function spline(P) {
+  const n = P.length, dx = [], m = [], t = new Array(n);
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1].x - P[i].x; m[i] = (P[i + 1].y - P[i].y) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
+    if (s > 9) { const q = 3 / Math.sqrt(s); t[i] = q * a * m[i]; t[i + 1] = q * b * m[i]; }
+  }
+  ctx.moveTo(P[0].x, P[0].y);
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3; ctx.bezierCurveTo(P[i].x + h, P[i].y + h * t[i], P[i + 1].x - h, P[i + 1].y - h * t[i + 1], P[i + 1].x, P[i + 1].y); }
+}
+function axisX(t, span) {
+  const d = new Date(t);
+  if (span <= 36e5 * 36) return span < 6e5 ? timeFmt.format(d) : hmFmt.format(d);
+  if (span <= 9 * 864e5) return wdFmt.format(d);
+  if (span <= 120 * 864e5) return dayFmt.format(d);
+  return monFmt.format(d);
+}
+let tcache = 0, colors = {};
+function themeColors() {
+  const now = performance.now(); if (now - tcache < 500) return colors; tcache = now;
+  const st = getComputedStyle(document.documentElement);
+  ['--up', '--down', '--fg', '--fg2', '--grid', '--bg', '--blue'].forEach(k => colors[k] = st.getPropertyValue(k).trim());
+  return colors;
+}
+let lastDraw = 0;
+function drawChart(ts) {
+  const pts = VIEW.pts, n = pts.length;
+  const levSel = S.sel && A[S.sel] && A[S.sel].lev ? A[S.sel].lev : null;
+  const need = dirty.chart || VIEW.live || pop > 0.01 || S.scrub || (levSel && !reduceMotion);
+  if (!need || !CW) return;
+  dirty.chart = false;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, CW, CH);
+  if (n < 1 || (n < 2 && !VIEW.live)) { pulseEl.style.display = 'none'; tipEl.style.display = 'none'; return; }
+  if (n < 2) { pulseEl.style.display = 'none'; return; }
+  const C = themeColors(), tail = tailPt(), pw = CW - PADL - PADR, ph = CH - PADT - PADB;
+  const x0 = pts[0].t, x1 = Math.max(tail.t, x0 + 1);
+  let [lo, hi] = minmax(tail);
+  const mid = (lo + hi) / 2, minSpan = Math.abs(mid) * 0.0006 || 1; if (hi - lo < minSpan) { lo = mid - minSpan / 2; hi = mid + minSpan / 2; }
+  const padY = (hi - lo) * 0.14; lo -= padY; hi += padY;
+  if (dom.vid !== VIEW.id) { dom.vid = VIEW.id; dom.y0 = lo; dom.y1 = hi; }
+  const k = reduceMotion ? 1 : 1 - Math.exp(-(ts - lastDraw || 16) / 90); lastDraw = ts;
+  dom.y0 += (lo - dom.y0) * k; dom.y1 += (hi - dom.y1) * k;
+  const X = t => PADL + (t - x0) / (x1 - x0) * pw, Y = v => PADT + (1 - (v - dom.y0) / (dom.y1 - dom.y0)) * ph;
+  const up = tail.v >= pts[0].v, col = up ? C['--up'] : C['--down'];
+  chartEl.style.setProperty('--c', col);
+
+  // cuadrícula y etiquetas del eje Y
+  ctx.font = '11px ' + getComputedStyle(document.body).fontFamily; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  const spanV = conv(dom.y1 - dom.y0), yd = S.sel ? Math.max(0, Math.min(8, Math.ceil(-Math.log10(spanV)) + 2)) : (spanV < 4 ? 2 : spanV < 40 ? 1 : 0);
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const v = dom.y0 + (dom.y1 - dom.y0) * (0.12 + i * 0.253), y = Y(v);
+    ctx.strokeStyle = C['--grid']; ctx.beginPath(); ctx.moveTo(PADL, Math.round(y) + .5); ctx.lineTo(CW - PADR + 4, Math.round(y) + .5); ctx.stroke();
+    ctx.fillStyle = C['--fg2']; ctx.fillText(nf({ minimumFractionDigits: yd, maximumFractionDigits: yd }).format(conv(v)), CW - 2, y - 8);
+  }
+  // eje X
+  ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C['--fg2']; const span = x1 - x0;
+  for (let i = 0; i < 4; i++) { const t = x0 + span * (i / 3), x = X(t); ctx.textAlign = i === 0 ? 'left' : i === 3 ? 'right' : 'center'; ctx.fillText(axisX(t, span), i === 0 ? PADL : i === 3 ? CW - PADR : x, CH - 6); }
+  // línea base (valor de apertura del rango)
+  const yb = Y(pts[0].v);
+  if (yb > PADT && yb < CH - PADB) { ctx.setLineDash([2, 5]); ctx.strokeStyle = C['--fg2']; ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(PADL, yb); ctx.lineTo(CW - PADR + 4, yb); ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]); }
+
+  // serie
+  const arr = sampled(), P = [];
+  for (const p of arr) { const x = X(p.t), y = Y(p.v); if (P.length && x - P[P.length - 1].x < 0.5) { P[P.length - 1].y = y; continue; } P.push({ x, y }); }
+  const tx = X(tail.t), ty = Y(tail.v);
+  if (P.length && tx - P[P.length - 1].x < 0.5) P[P.length - 1].y = ty; else P.push({ x: tx, y: ty });
+  if (P.length > 1) {
+    ctx.beginPath(); spline(P);
+    ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.stroke();
+    ctx.lineTo(P[P.length - 1].x, CH - PADB); ctx.lineTo(P[0].x, CH - PADB); ctx.closePath();
+    const gr = ctx.createLinearGradient(0, PADT, 0, CH - PADB); gr.addColorStop(0, col + '40'); gr.addColorStop(1, col + '00'); ctx.fillStyle = gr; ctx.fill();
+  }
+  // punto vivo
+  const last = P[P.length - 1];
+  if (!S.scrub && VIEW.live) { pulseEl.style.display = 'block'; pulseEl.style.transform = `translate(${last.x}px,${last.y}px)`; } else pulseEl.style.display = 'none';
+
+  // BTC apalancado: precio de entrada (discontinua, discreta) y de liquidación (roja, palpitando)
+  if (levSel) {
+    const lo2 = PADT + 8, hi2 = CH - PADB - 8, now = ts || performance.now();
+    const beat = reduceMotion ? 1 : Math.pow(0.5 + 0.5 * Math.sin(now / 1000 * 2 * Math.PI / 1.3), 3); // 0..1, latido
+    const lbl = (txt, y, col2, bold, arrow) => { ctx.font = (bold ? '700 ' : '') + '11px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = col2; ctx.fillText((arrow || '') + txt, PADL + 4, y); };
+    // entrada
+    { const y = Y(levSel.entry), inside = y > PADT && y < CH - PADB;
+      const txt = 'Entrada ' + fmtMoney(conv(levSel.entry), 0);
+      if (inside) { ctx.save(); ctx.setLineDash([7, 5]); ctx.lineWidth = 1; ctx.strokeStyle = C['--fg2']; ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(PADL, Math.round(y) + .5); ctx.lineTo(CW - PADR + 4, Math.round(y) + .5); ctx.stroke(); ctx.restore(); ctx.globalAlpha = .85; lbl(txt, y - 5, C['--fg2']); ctx.globalAlpha = 1; }
+      else { const up2 = y <= PADT; ctx.globalAlpha = .75; lbl(txt, up2 ? lo2 + 4 : hi2, C['--fg2'], false, up2 ? '▲ ' : '▼ '); ctx.globalAlpha = 1; } }
+    // liquidación
+    { const RED = '#ff1f3d', y = Y(levSel.liq), inside = y > PADT && y < CH - PADB;
+      const txt = 'LIQUIDACIÓN ' + fmtMoney(conv(levSel.liq), 0);
+      if (inside) {
+        // zona de peligro por debajo de la línea
+        const gz = ctx.createLinearGradient(0, y, 0, CH - PADB); gz.addColorStop(0, 'rgba(255,31,61,' + (0.10 + 0.16 * beat).toFixed(3) + ')'); gz.addColorStop(1, 'rgba(255,31,61,0)');
+        ctx.fillStyle = gz; ctx.fillRect(PADL, y, CW - PADL - PADR + 4, CH - PADB - y);
+        ctx.save(); ctx.strokeStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 4 + 16 * beat; ctx.globalAlpha = 0.55 + 0.45 * beat; ctx.lineWidth = 1.6 + 1.6 * beat;
+        ctx.beginPath(); ctx.moveTo(PADL, Math.round(y) + .5); ctx.lineTo(CW - PADR + 4, Math.round(y) + .5); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.shadowColor = RED; ctx.shadowBlur = 6 * beat; ctx.globalAlpha = 0.75 + 0.25 * beat; lbl(txt, y - 6, RED, true, '⚠ '); ctx.restore();
+      } else {
+        const below = y >= CH - PADB; // liquidación fuera del rango visible: marca en el borde
+        ctx.save(); ctx.shadowColor = RED; ctx.shadowBlur = 8 * beat; ctx.globalAlpha = 0.6 + 0.4 * beat; lbl(txt, below ? hi2 + 2 : lo2 + 4, RED, true, below ? '▼ ' : '▲ '); ctx.restore();
+      } }
+  }
+
+  // interacción
+  if (S.scrub) {
+    const i = clamp(S.scrub.i, 0, viewLen() - 1), p = ptAt(i), x = X(p.t), y = Y(p.v);
+    if (i !== lastScrubI) { lastScrubI = i; pop = 1; try { navigator.vibrate && navigator.vibrate(3); } catch (e) { } }
+    pop *= 0.88; const r = 4.5 + 3.5 * pop;
+    ctx.strokeStyle = C['--fg2']; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, PADT - 6); ctx.lineTo(Math.round(x) + .5, CH - PADB); ctx.stroke();
+    ctx.fillStyle = C['--bg']; ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, 7); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    const f = pts[0], d = p.v - f.v, pc = f.v ? d / f.v : 0, cls = d >= 0 ? 'up' : 'down';
+    const tdec = S.sel ? A[S.sel].dec : 2;
+    tipEl.innerHTML = '<b>' + fmtMoney(conv(p.v), tdec) + '</b><span>' + timeLong(p.t) + '</span> <span class="' + cls + '">' + fmtSigned(conv(d), tdec) + ' · ' + fmtPct(pc) + '</span>';
+    tipEl.style.display = 'block';
+    const w = tipEl.offsetWidth; tipEl.style.transform = `translateX(${clamp(x - w / 2, 2, CW - w - 2)}px)`;
+    dirty.header = true;
+  } else { pop = 0; lastScrubI = -1; tipEl.style.display = 'none'; }
+}
+function scrubAt(clientX) {
+  const r = chartEl.getBoundingClientRect(), x = clientX - r.left, n = viewLen(); if (n < 2) return;
+  const pw = CW - PADL - PADR, tail = tailPt(), x0 = VIEW.pts[0].t, x1 = Math.max(tail.t, x0 + 1);
+  const t = x0 + clamp((x - PADL) / pw, 0, 1) * (x1 - x0);
+  let a = 0, b = n - 1;
+  while (a < b) { const m = (a + b) >> 1; if (ptAt(m).t < t) a = m + 1; else b = m; }
+  if (a > 0 && Math.abs(ptAt(a - 1).t - t) <= Math.abs(ptAt(a).t - t)) a--;
+  S.scrub = { i: a }; dirty.chart = dirty.header = true;
+}
+chartEl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { try { chartEl.setPointerCapture(e.pointerId); } catch (x) { } } scrubAt(e.clientX); });
+chartEl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || S.scrub) scrubAt(e.clientX); });
+const endScrub = () => { if (S.scrub) { S.scrub = null; dirty.chart = dirty.header = true; } };
+chartEl.addEventListener('pointerup', endScrub); chartEl.addEventListener('pointercancel', endScrub); chartEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') endScrub(); });
+
+/* =====================================================================
+   Controles
+   ===================================================================== */
+const segEl = $('#seg'), keysR = Object.keys(RANGES);
+keysR.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = RANGES[k].label; b.dataset.r = k; b.setAttribute('aria-pressed', String(k === S.range)); segEl.appendChild(b); });
+function setRange(r) {
+  S.range = r; segEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === r)));
+  $('#thumb').style.transform = `translateX(${keysR.indexOf(r) * 100}%)`;
+  ensureHistory(r); refreshView();
+}
+segEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRange(b.dataset.r); });
+document.querySelectorAll('[data-cur]').forEach(b => b.addEventListener('click', () => { S.cur = b.dataset.cur; store.set('pf.cur', S.cur); dirty.header = dirty.chart = dirty.donut = dirty.weights = true; ORDER.forEach(id => dirty.rows.add(id)); }));
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); dirty.donut = true; }));
+
+/* Hoja de fuentes */
+const sheet = $('#sheet'); let sheetTimer = null;
+function renderSources() {
+  const now = Date.now(); const st = { ok: 'Conectado', connecting: 'Conectando…', error: 'Sin conexión', idle: 'En espera' };
+  $('#srcList').innerHTML = Object.values(SRC).filter(s => s.show).map(s => {
+    let line = st[s.state] || s.state;
+    if (s.state === 'error' && s.retryAt > now) line += ' · reintento en ' + Math.ceil((s.retryAt - now) / 1000) + ' s';
+    if (s.last) line += ' · último dato ' + timeFmt.format(new Date(s.last));
+    return '<div class="si ' + s.state + '"><i></i><div><b>' + s.label + '</b><small>' + line + '</small>' + (s.err ? '<small>' + s.err.replace(/</g, '&lt;') + '</small>' : '') + (s.detail ? '<small>' + s.detail + '</small>' : '') + '</div></div>';
+  }).join('');
+}
+function openSheet() { sheet.hidden = false; renderSources(); clearInterval(sheetTimer); sheetTimer = setInterval(renderSources, 1000); $('#shClose').focus(); }
+function closeSheet() { sheet.hidden = true; clearInterval(sheetTimer); $('#srcBtn').focus(); }
+$('#srcBtn').addEventListener('click', openSheet); $('#shClose').addEventListener('click', closeSheet);
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+$('#fhSave').addEventListener('click', () => { const v = $('#fhKey').value.trim(); S.key = v; store.set('pf.fhkey', v); $('#fhKey').value = ''; startStocks(); renderSources(); });
+$('#fhKey').placeholder = S.key ? 'Clave guardada · pega otra para cambiarla' : 'Clave de Finnhub (opcional)';
+
+/* =====================================================================
+   Bucle de render (rAF): se guardan todos los ticks, se pinta una vez por fotograma
+   ===================================================================== */
+function frame(ts) {
+  if (dirty.header) { dirty.header = false; renderHeader(); }
+  if (dirty.weights || dirty.rows.size) renderRows();
+  if (dirty.donut && ts - (frame.dt || 0) > 250) { dirty.donut = false; frame.dt = ts; renderDonut(); }
+  if (dirty.src && !sheet.hidden) { dirty.src = false; renderSources(); }
+  if (!document.hidden) drawChart(ts);
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   Datos de Claude (capacidad db): dentro del visor las conexiones directas están bloqueadas,
+   así que una tarea programada guarda precios e históricos en el artefacto (colección pf).
+   ===================================================================== */
+function updateSnapState() {
+  const s = SRC.snap; if (!SNAP.on) return;
+  if (snapFresh()) { s.state = 'ok'; s.err = ''; }
+  else { s.state = 'error'; s.err = 'Último dato a las ' + timeFmt.format(new Date(SNAP.at)); }
+  s.last = SNAP.at; dirty.src = true;
+}
+function applyLatest(d) {
+  if (!d || !d.prices || !d.updatedAt) return;
+  SNAP.on = true; SNAP.at = d.updatedAt;
+  SRC.snap.show = true; ['binance', 'stocks', 'fhws', 'silver', 'fx'].forEach(k => { SRC[k].show = false; });
+  if (d.fx > 0) { S.fx = d.fx; S.fxAt = d.fxAt || d.updatedAt; }
+  for (const id of ORDER) { const e = d.prices[id]; if (!e) continue; setPrev(id, e.prev); pushPrice(id, e.p, e.t || d.updatedAt); }
+  const src = (ORDER.map(id => A[id]).find(a => a.src === 'stocks') || {}).id; const srcE = src && d.prices[src]; const srcName = srcE && srcE.src;
+  SRC.snap.detail = 'Claude trae precios e históricos y los guarda aquí cuando se lo pides ("actualiza la cartera"). Cripto: Binance. Plata: gold-api. Acciones: ' + (srcName === 'finnhub' ? 'Finnhub (tiempo real).' : 'TradingView (15 min de retraso).');
+  updateSnapState();
+  dirty.header = dirty.chart = dirty.donut = dirty.weights = true; ORDER.forEach(id => dirty.rows.add(id));
+  if (S.range !== 'live') applySnapHist(S.range);
+}
+function applySeries(d) {
+  if (SNAP.seriesDone) return; SNAP.seriesDone = true;
+  if (d && Array.isArray(d.pts)) { for (const pt of d.pts) for (const id of ORDER) if (pt.p && pt.p[id] > 0) pushPrice(id, pt.p[id], pt.t); ORDER.forEach(id => { A[id].flash = 0; }); }
+  if (SNAP.pending) { applyLatest(SNAP.pending); SNAP.pending = null; }
+  refreshView();
+}
+async function startSnapshots() {
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) return;
+  SNAP.db = db;
+  const s = SRC.snap; s.show = true; s.state = 'connecting'; dirty.src = true;
+  const ref = id => (db.doc ? db.doc('pf/' + id) : db.collection('pf').doc(id));
+  const dataOf = x => x == null ? null : (typeof x.data === 'function' ? x.data() : (x.data !== undefined ? x.data : x));
+  const fail = e => { s.state = 'error'; s.err = 'No se pudieron leer los datos guardados: ' + ((e && e.message) || e); dirty.src = true; };
+  const pulls = [];
+  const watch = (id, cb, poll) => {
+    const r = ref(id);
+    const pull = async () => { try { const d = dataOf(await r.get()); if (d && Object.keys(d).length) cb(d); } catch (e) { fail(e); } };
+    pulls.push(pull);
+    try { if (r.onSnapshot) r.onSnapshot(x => { const d = dataOf(x); if (d && Object.keys(d).length) cb(d); }, fail); } catch (e) { fail(e); }
+    pull(); if (poll) setInterval(pull, poll);
+  };
+  watch('series', applySeries);
+  watch('latest', d => { if (!SNAP.seriesDone) { SNAP.pending = d; return; } applyLatest(d); }, 60000);
+  Object.keys(RANGES).filter(k => k !== 'live').forEach(r => watch('hist_' + r, d => { SNAP.hist[r] = d; if (S.range === r) applySnapHist(r); }));
+  setTimeout(() => { if (!SNAP.seriesDone) applySeries(null); }, 4000);   // sin serie guardada se sigue con el último dato
+  setInterval(updateSnapState, 5000);
+  SNAP.reload = () => Promise.all(pulls.map(f => f()));
+}
+let toastT = null;
+function toast(msg) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 6000);
+}
+/* En la app de escritorio (artefacto instalado) se lanza refresh.mjs en este Mac al abrir o al pulsar Refrescar. */
+let DT = null;
+async function runLocal() {
+  const cp = DT.childProcess, LOCAL_DIR = (await DT.os.homedir()) + '/cartera-vivo';
+  const r = await cp.exec('/bin/bash ' + LOCAL_DIR + '/run.sh', { cwd: LOCAL_DIR, timeout: 150000 });
+  if (r.code !== 0) throw new Error(((r.stderr || r.stdout || '').trim().split('\n').pop() || ('código ' + r.code)).slice(0, 160));
+  let info; try { info = JSON.parse(r.stdout.trim().split('\n').pop()); } catch (e) { throw new Error('respuesta inesperada del script'); }
+  const rd = async n => JSON.parse(await DT.fs.readFile(LOCAL_DIR + '/out/' + n + '.json', 'utf8'));
+  const latest = await rd('latest'), saved = [['latest', latest]];
+  for (const n of (info.upload || [])) if (n.indexOf('hist_') === 0) { const d = await rd(n); saved.push([n, d]); SNAP.hist[n.slice(5)] = d; }
+  if (!SNAP.seriesDone) SNAP.pending = latest; else applyLatest(latest);
+  if (S.range !== 'live') applySnapHist(S.range);
+  // se guarda también en el artefacto para que otras vistas (móvil, navegador) vean estos datos
+  if (SNAP.db) for (const [id, d] of saved) { try { const ref = SNAP.db.doc ? SNAP.db.doc('pf/' + id) : SNAP.db.collection('pf').doc(id); await ref.set(d); } catch (e) { break; } }
+  return latest.updatedAt;
+}
+async function initDesktop() {
+  try { DT = window.claude && window.claude.use ? await window.claude.use('desktop') : null; } catch (e) { DT = null; }
+  if (!DT) return;
+  if (DT.childProcess && DT.fs) {
+    let st = 'unavailable'; try { st = await DT.permissions.state('full-access'); } catch (e) { }
+    if (st === 'granted') {
+      let n = 0; const t = setInterval(() => { if (SNAP.seriesDone || ++n > 24) { clearInterval(t); refreshNow(true); } }, 500);
+    }
+  } else if (DT.install) {
+    let st = 'unavailable'; try { st = await DT.install.state(); } catch (e) { }
+    if (st === 'available') {
+      const ib = $('#instBtn'); ib.hidden = false;
+      ib.addEventListener('click', () => { DT.install.request().then(r => { if (r === 'installed') ib.hidden = true; }).catch(() => { }); });
+    }
+  }
+}
+async function reloadSaved(before) {
+  if (SNAP.reload) await Promise.race([SNAP.reload(), new Promise(r => setTimeout(r, 8000))]);
+  await new Promise(r => setTimeout(r, 700));
+  if (SNAP.on) {
+    const hm = timeFmt.format(new Date(SNAP.at));
+    if (SNAP.at !== before) toast('Datos actualizados · precios de las ' + hm + '.');
+    else if (Date.now() - SNAP.at < 3 * 60 * 1000) toast('Ya tienes lo último: precios de las ' + hm + '.');
+    else toast('No hay datos más recientes que los de las ' + hm + '. Para traer precios nuevos, abre la cartera desde la app instalada en tu Mac o pídele a Claude "actualiza la cartera".');
+  } else toast('Datos recargados.');
+}
+async function refreshNow(auto) {
+  const b = $('#rfBtn'), lbl = b.querySelector('span'); if (b.disabled) return;
+  b.disabled = true; b.classList.add('busy'); lbl.textContent = 'Actualizando…';
+  loadNews(true);
+  const before = SNAP.at;
+  try {
+    if (DT && DT.childProcess && DT.fs) {
+      try { const at = await runLocal(); toast('Datos actualizados · precios de las ' + timeFmt.format(new Date(at)) + '.'); }
+      catch (e) {
+        const m = (e && e.message) || String(e);
+        await reloadSaved(before).catch(() => { });
+        toast(m.indexOf('EPERM') === 0 ? 'Sin permiso para actualizar desde tu Mac. Muestro los últimos datos guardados.' : 'No se pudo actualizar desde tu Mac (' + m + '). Muestro los últimos datos guardados.');
+      }
+    } else await reloadSaved(before);
+  } catch (e) { toast('No se pudo refrescar: ' + ((e && e.message) || e)); }
+  b.disabled = false; b.classList.remove('busy'); lbl.textContent = 'Refrescar';
+  dirty.header = true;
+}
+$('#rfBtn').addEventListener('click', () => refreshNow(false));
+initDesktop();
+
+
+/* =====================================================================
+   Noticias de mis activos (solo con el servidor local de la app: /api/news y /api/chart)
+   Fuente: TradingView (titular, medio, hora, enlace). % = precio actual / precio en el minuto de publicación − 1.
+   Sin sondeo: se cargan al abrir y con Refrescar.
+   ===================================================================== */
+const NEWS = { ok: false, loading: false, stories: [], at: 0, err: '', bars: {}, last: '', lastPx: {} };
+const newsSym = a => a.news || (a.bn ? 'BINANCE:' + a.bn : a.tv);
+const escH = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const normTitle = t => new Set(String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2));
+function similar(a, b) { let i = 0; a.forEach(w => { if (b.has(w)) i++; }); const u = a.size + b.size - i; return u > 0 && i / u >= 0.6; }
+function agoES(t) { const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)); return m < 1 ? 'ahora' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' d'; }
+async function newsBars(id) {
+  if (!NEWS.bars[id]) NEWS.bars[id] = fetchJSON('/api/chart?symbol=' + encodeURIComponent(A[id].yh || id) + '&interval=5m&range=10d', 15000).then(j => j.bars || []);
+  return NEWS.bars[id];
+}
+/* precio en el momento de publicar: { base, open } | { note } */
+async function newsBase(id, t) {
+  const a = A[id];
+  try {
+    if (a.bn) {
+      const j = await fetchJSON('https://api.binance.com/api/v3/klines?symbol=' + a.bn + '&interval=1m&startTime=' + (t * 1000) + '&limit=1');
+      return j.length ? { base: +j[0][1] } : { note: 'sin dato' };
+    }
+    const bars = await newsBars(id), b = bars.find(x => x[0] >= t);
+    if (!b) return { note: 'Mercado cerrado' };
+    return { base: b[1], open: b[0] - t > 1800 };
+  } catch (e) { return { note: 'sin dato' }; }
+}
+async function loadNews(manual) {
+  if (!NEWS.ok || NEWS.loading) return;
+  NEWS.loading = true; NEWS.bars = {}; NEWS.err = '';
+  try {
+    const ids = ORDER.filter(id => newsSym(A[id]));
+    const res = await Promise.allSettled(ids.map(id => fetchJSON('/api/news?symbol=' + encodeURIComponent(newsSym(A[id])), 15000).then(items => ({ id, items }))));
+    if (res.every(r => r.status === 'rejected')) throw new Error('sin respuesta de la fuente de noticias');
+    const cand = [];
+    for (const r of res) {
+      if (r.status !== 'fulfilled') continue;
+      r.value.items.filter(i => i.nsym <= 3 && !(A[r.value.id].cls === 'commodity' && /newswire|businesswire|prnewswire|globenewswire/i.test(i.src))).sort((x, y) => y.t - x.t).slice(0, 5).forEach(i => cand.push({ ...i, id: r.value.id }));
+    }
+    cand.sort((x, y) => x.t - y.t);                       // la más temprana de cada noticia gana
+    const stories = [];
+    for (const c of cand) {
+      const w = normTitle(c.title);
+      const hit = stories.find(s => Math.abs(s.t - c.t) < 3 * 864e2 * 1000 && similar(s.w, w));
+      if (hit) { if (!hit.ids.includes(c.id)) hit.ids.push(c.id); continue; }
+      stories.push({ t: c.t, title: c.title, link: c.link, src: c.src, ids: [c.id], w, px: {} });
+    }
+    stories.sort((x, y) => y.t - x.t); stories.length = Math.min(stories.length, 30);
+    await Promise.all(stories.flatMap(s => s.ids.map(async id => { s.px[id] = await newsBase(id, s.t); })));
+    const lp = {}; await Promise.all([...new Set(stories.flatMap(s => s.ids))].filter(id => !A[id].bn).map(async id => { lp[id] = await currentFor(id); }));
+    NEWS.lastPx = lp; NEWS.stories = stories; NEWS.at = Date.now();
+  } catch (e) { NEWS.err = (e && e.message) || String(e); if (manual) toast('No se pudieron cargar las noticias: ' + NEWS.err); }
+  NEWS.loading = false; NEWS.last = ''; renderNews();
+}
+async function currentFor(id) {
+  const a = A[id];
+  if (a.bn) { const v = a.lev ? a.raw : a.price; return v > 0 ? v : null; }
+  try { const bars = await newsBars(id); return bars.length ? bars[bars.length - 1][1] : null; } catch (e) { return null; }
+}
+function renderNews() {
+  const col = $('#newsCol'); col.hidden = !NEWS.ok; if (!NEWS.ok) return;
+  const sel = S.sel, list = NEWS.stories.filter(s => !sel || s.ids.includes(sel));
+  const cur = {};
+  const parts = list.map(s => {
+    const chips = s.ids.map(id => {
+      const px = s.px[id] || { note: 'sin dato' }, a = A[id];
+      let c = cur[id]; if (c === undefined) { c = cur[id] = a.bn ? (a.lev ? a.raw : a.price) : NEWS.lastPx[id]; }
+      let pill;
+      if (px.base > 0 && c > 0) { const p = c / px.base - 1; pill = '<span class="pill ' + (p > 0 ? 'up' : p < 0 ? 'down' : 'flat') + '"' + (px.open ? ' title="La noticia salió con el mercado cerrado: cambio desde la apertura."' : '') + '>' + fmtPct(p) + '</span>'; }
+      else pill = '<span class="nw-na">' + escH(px.note || 'sin dato') + '</span>';
+      return '<span class="nw-chip">' + escH(id) + pill + '</span>';
+    }).join('');
+    return '<a class="nw" href="' + escH(s.link) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><div class="nw-top">' + escH(s.src || 'Noticia') + ' · ' + agoES(s.t) + '</div><b class="nw-t">' + escH(s.title) + '</b><div class="nw-b">' + chips + '</div></a>';
+  });
+  const body = NEWS.loading && !NEWS.stories.length ? '<div class="nw-empty">Cargando noticias…</div>'
+    : NEWS.err && !NEWS.stories.length ? '<div class="nw-empty">' + (/401/.test(NEWS.err) ? 'Sesión bloqueada. Vuelve a abrir Cartera desde el escritorio.' : 'No se pudieron cargar las noticias. Pulsa Refrescar para reintentar.') + '</div>'
+    : parts.length ? parts.join('') : '<div class="nw-empty">' + (sel ? 'Sin noticias de ' + escH(sel) + ' en los últimos 7 días.' : 'Sin noticias de tus activos en los últimos 7 días.') + '</div>';
+  $('#newsTtl').textContent = sel ? 'Noticias · ' + sel : 'Noticias';
+  $('#newsUpd').textContent = NEWS.at ? 'Actualizado ' + new Date(NEWS.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+  if (body !== NEWS.last) { NEWS.last = body; $('#newsList').innerHTML = body; }
+}
+/* Tiempo real de las acciones: si el servidor local tiene la clave de Finnhub (finnhub.key) y no hay otra, se usa sola. */
+async function initAutoKey() {
+  if (S.key || !/^https?:$/.test(location.protocol)) return;
+  try { const j = await fetchJSON('/api/finnhub-key', 4000); if (j && j.key && !S.key) { S.key = j.key; S.keyAuto = true; startStocks(); $('#fhKey').placeholder = 'Clave de Finnhub en uso (automática)'; } } catch (e) { /* sin servidor local: se queda TradingView */ }
+}
+async function initNews() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try { const j = await fetchJSON('/api/ping', 2500); NEWS.ok = !!(j && j.ok); } catch (e) { NEWS.ok = false; }
+  if (NEWS.ok) { renderNews(); loadNews(false); }
+}
+
+/* =====================================================================
+   Arranque
+   ===================================================================== */
+buildList(); refreshView(); $('#thumb').style.transform = 'translateX(0%)';
+resizeChart();
+const HAS_BN = ORDER.some(id => A[id].src === 'binance'), HAS_XAG = !!A.XAG;   // solo se conecta a lo que hay en la cartera
+SRC.binance.show = HAS_BN; SRC.silver.show = HAS_XAG;
+if (HAS_BN) connectBinance(); startStocks(); if (HAS_XAG) startSilver(); startFX(); startSnapshots(); initAutoKey(); initNews();
+requestAnimationFrame(frame);
+setInterval(() => { dirty.header = true; ORDER.forEach(id => dirty.rows.add(id)); }, 2000);
+setInterval(() => { if (NEWS.ok && !document.hidden) renderNews(); }, 5000);   // solo repinta: % de cripto con el precio en vivo y los "hace X min"   // refresca estado de conexión y reloj
+window.__pf = { A, S, SRC, SNAP, total, dayChange, applyLatest, applySeries, applySnapHist, get view() { return VIEW; } };
+})();
+</script>
+<script type="application/json" id="cartera-cifrada">{"v": 1, "kdf": "PBKDF2-SHA256", "iter": 600000, "salt": "FyRKMBQHXmpcIa3YTzwUhQ==", "iv": "mpQ6cWSOUQVCiAoa", "ct": "52TvF9F8kdQWLU/ZNbfZZ3mJyMzo6xaxhQjKmU9J9hjdyd2swMSbpmkx/4JmdHQ425VJ/VQubRYulao+z5zaJr+B31/+aBiiEMy1IB+7uyWgc8TNKDdv7GUP/o2+I89vpw0j4QCBWH7IjA8LS5Fk8Fp7NDaNhMG0a6hdzwZxCM0rnasonSUN6tXCiO+OKJwTC1KX0Ks9ZWk3jtKLAUTKWQKLYvcH6TkWiC/eTKdLSN0tSHyCFk8JSWtprKs5PtTFNE8RG6Lk1ZqWbyswVs6EZOGFcYrPchFAha8ZbRAQ+Ahjq50cCTeHSrtE4zixKgNV1DLRMgtE96EIfck+WqgyCukgZVd3TeINhbdeV7fdAZKSTJxEW57ZTsOuxIcrktFHp6Bm0A7ThUqPREwR0MaNp8yBHFF3SAP1ST6wqnYgNhPUqa666N40cdKyLj6UHeeOQ9zt7P11eTdcY3sxRkbn63y3Or4msPbsz/mnbW0NMr1TqFddLpAXrAlCunXIXmxfcVEOdkV/3yqqC5w7Lp6/fhzDlHVD3/TYN+4KnO00UYXmGVOxahVR5LY6Hji/KQQwHbQTuOb4aXXROhpSFjYh3WxY73RQJ3Nd8mC6vz6VDQGR5L8NBScrIlJM04eltaIibGGXm3pzT8TfgaK4E2uYM/UmyI0ZfvMNL19y1CifKWPq7NCfJ8p2ATJejxmCo+cndYmz24dwzrh2HEuz2vDXntums9aYoDafjo47gys+uDS68ZgcKXEhvOrQm6GvAg7K3TgBIJ2Xw2HNnIjn7p+4Hoj4TVRVS91ODpNsGRJ95UwlpD00dHCd4bEqf1+fSZeFVlVvCgDOJmhqSsRnrindj99ecvUXOZ0cQvf6PotTU2F3VpECet8ZjlyAi+RBDI4FDddtqyMpeQaCsKBQWnxGe4BYnQEGjzpW2gl2BzEyLNWTEviCI2fJIz45gKyzLeJOGW6h/UwzZKR1UcjX/Bx/AaTMkw/mV8i7fDFkK/NfSMnClGUFc7VvaZS0k1L9mCTU/cLG1kp7KgffdEWxt1bcVmuR0lWLl3wtx6b7JzaWBg3B7WIu808EcZMWpllMtgZqiCk53Z2F603Geb7DEarbkgZXbmnV9EgEtNgRT1frCeBMixF8LcdJM/9u3XdFt+QnYOSGHNbLY66lXlY1x3+QXCfkMyATGD/mfB86962abXmGIgJHurQTpffBj/L608ZSYYhlB/jvB2K1Uwd5+35ZX2qCcHI8IOqvqafsfRuicl44yRUQewVKezrZrTukvNoz559JUmUiDNAQKpR5HbmcyGEjj4wYe6VhzIlY6/Ik9jNWyhtl4S+qQeGD/6V02TnpfIHwqBmZdUu/rhoW6IF3D9zzJFqDp/p3pjHnTqyCZ94ZpUORf3MSUtb6/JpQtx8Yr+qFTyQsQTRzJAeZ96M3U7/8DhFJEgiBUm6LO74qJmYwSe4oX1YN5HapsIkTKG5IBd+Cx5vUrP7QouM//2U5S3mfKSSCDWdfq75CO118WxRKw/w2P6vWs2zBZOTWUkOt1JRCiBHWT2JftfTzSttUddSV+w81QuquLrqFbmBmsXIOr+PNCtxwDyxD8JkMawfkIFpg8TvMRN7RQM9qDSjR8zXSBc2Tmzfj4a/z8F3S7VxC1wHJWoPcWbJjgCUb0uZQJRplVne2fx4uHiy6NEKTUM9rPawnvhBSmUnLhj5zMKtWfI+egwMREPUrfoVoOa5aAsAXxndFg6lOmCSzdzWuJcJ0scQUa73g3FpPExdqRxM8wYj1StzRWRz6vuSkPUKSiuAQcRwHXK4KkQnIpg=="}</script>
+<div id="pfmLock" class="pfm-lock" data-wait role="dialog" aria-modal="true" aria-labelledby="pfmTtl">
+  <form id="pfmForm" class="pfm-box" autocomplete="off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+    <h1 id="pfmTtl">Mi cartera</h1>
+    <p>Escribe tu contraseña para ver la cartera.</p>
+    <input id="pfmPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Contraseña" aria-label="Contraseña" required>
+    <label class="pfm-rem"><input id="pfmRem" type="checkbox" checked> Recordar en este dispositivo</label>
+    <button type="submit" id="pfmBtn">Entrar</button>
+    <p id="pfmErr" class="pfm-err" role="alert"></p>
+  </form>
+</div>
+<script>
+/* Abre la cartera: descifra las posiciones con la contraseña y arranca la app. Sin contraseña no se ve nada. */
+(() => {
+'use strict';
+const KEY = 'pfm.k';
+const blob = JSON.parse(document.getElementById('cartera-cifrada').textContent);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const tob64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => { s += String.fromCharCode(b); }); return btoa(s); };
+const $id = id => document.getElementById(id);
+const lock = $id('pfmLock'), form = $id('pfmForm'), pass = $id('pfmPass'), rem = $id('pfmRem'), btn = $id('pfmBtn'), err = $id('pfmErr');
+const st = {
+  get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* sin almacenamiento */ } },
+  del() { try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } }
+};
+const norm = pw => pw.replace(/[\s-]/g, '').toLowerCase();
+async function derive(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(blob.salt), iterations: blob.iter }, base,
+    { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+async function openWith(key) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(blob.iv) }, key, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let started = false;
+function start(pos) {
+  if (started) return; started = true;
+  window.__CARTERA_POS = pos;
+  lock.remove();
+  document.documentElement.classList.add('pfm-ok');
+  const s = document.createElement('script'); s.textContent = $id('app-code').textContent; document.body.appendChild(s);
+  const out = document.createElement('button'); out.type = 'button'; out.className = 'pfm-out';
+  out.textContent = 'Bloquear la cartera en este dispositivo';
+  out.addEventListener('click', () => { st.del(); location.reload(); });
+  const foot = $id('foot'); if (foot && foot.parentNode) foot.parentNode.insertBefore(out, foot.nextSibling); else document.body.appendChild(out);
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = 'Abriendo…';
+  try {
+    const key = await derive(norm(pass.value));
+    const pos = await openWith(key);
+    if (rem.checked) st.set(tob64(await crypto.subtle.exportKey('raw', key)));
+    start(pos);
+  } catch (x) {
+    err.textContent = (window.crypto && crypto.subtle) ? 'Contraseña incorrecta.' : 'Este navegador no puede abrir la cartera.';
+    btn.disabled = false; btn.textContent = 'Entrar'; pass.select();
+  }
+});
+(async () => {
+  const k = st.get();
+  if (k) {
+    try { const key = await crypto.subtle.importKey('raw', b64(k), { name: 'AES-GCM' }, false, ['decrypt']); return start(await openWith(key)); }
+    catch (e) { st.del(); }
+  }
+  lock.removeAttribute('data-wait');
+})();
+})();
+</script>
+
