@@ -92,8 +92,9 @@ button { font: inherit; color: inherit; }
 
 .mini-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative; background: var(--seg-bg); border-radius: 9px; padding: 2px; }
 .mini-seg button { position: relative; z-index: 1; border: 0; background: none; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; border-radius: 7px; transition: color .25s var(--spring); }
-.vista-seg { display: flex; justify-content: center; margin: 0 0 12px; }
-.vista-seg button { padding: 6px 16px; font-size: 14px; }
+.bar-vista { display: flex; justify-content: center; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+.vista-seg { width: 100%; max-width: 360px; }
+.vista-seg button { padding: 7px 16px; font-size: 14px; }
 .mini-seg button[aria-pressed="true"] { color: var(--fg); background: var(--seg-thumb); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 .src-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; }
 .rf-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg); cursor: pointer; }
@@ -270,15 +271,17 @@ html:not(.pfm-ok) body > *:not(#pfmLock) { visibility: hidden; }
       <button type="button" class="src-btn" id="srcBtn" aria-haspopup="dialog"><i></i><span id="srcTxt">Fuentes</span></button>
     </div>
   </div>
+  <div class="bar-vista">
+    <div class="mini-seg vista-seg" id="vistaSeg" role="group" aria-label="Cartera">
+      <button type="button" data-vista="todo" aria-pressed="false">Todo</button>
+      <button type="button" data-vista="madre" aria-pressed="false">Ana</button>
+      <button type="button" data-vista="mio" aria-pressed="false">Mía</button>
+    </div>
+  </div>
 </header>
 
 <main class="wrap">
   <section class="hero" aria-live="off">
-    <div class="mini-seg vista-seg" id="vistaSeg" role="group" aria-label="Cartera">
-      <button type="button" data-vista="todo" aria-pressed="false">Todo</button>
-      <button type="button" data-vista="madre" aria-pressed="false">Madre</button>
-      <button type="button" data-vista="mio" aria-pressed="false">Mía</button>
-    </div>
     <div class="lbl"><span id="lblTxt">Valor de la cartera</span><button type="button" class="chip" id="selChip" hidden aria-label="Quitar filtro de posición"><span id="selChipTxt"></span><span aria-hidden="true">×</span></button></div>
     <div class="big" id="big" role="text" aria-label="—"></div>
     <div class="delta" id="delta"></div>
@@ -422,7 +425,7 @@ const S = {
   ticks: [], ready: false, lastTick: null,
   mode: 'asset', key: (store.get('pf.fhkey') || CONFIG.finnhubKey || '').trim()
 };
-/* Pestañas Todo / Madre / Mía: owner de cada posición ('madre' por defecto). */
+/* Pestañas Todo / Ana / Mía (Ana = cartera de su madre, owner 'madre'): owner de cada posición ('madre' por defecto). */
 const VISTA = ['todo', 'madre', 'mio'].includes(store.get('pf.vista')) ? store.get('pf.vista') : 'todo';
 CONFIG.positions = CONFIG.positions.filter(p => VISTA === 'todo' || (p.owner || 'madre') === VISTA);
 document.querySelectorAll('[data-vista]').forEach(b => {
@@ -1480,7 +1483,7 @@ setInterval(() => { if (NEWS.ok && !document.hidden) renderNews(); }, 5000);   /
 window.__pf = { A, S, SRC, SNAP, total, dayChange, applyLatest, applySeries, applySnapHist, get view() { return VIEW; } };
 })();
 </script>
-<script type="application/json" id="cartera-cifrada">{"v": 1, "kdf": "PBKDF2-SHA256", "iter": 600000, "salt": "b9gCetpdze1pk1P5Ltf8Jg==", "iv": "4uv5xgBDMrRxGeec", "ct": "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"}</script>
+<script type="application/json" id="cartera-cifrada">{"v": 1, "kdf": "PBKDF2-SHA256", "iter": 600000, "salt": "Su2oBUSR4M7LtuZ0F0DZww==", "iv": "yBg7ZQyBCmrIeiqY", "ct": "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"}</script>
 <div id="pfmLock" class="pfm-lock" data-wait role="dialog" aria-modal="true" aria-labelledby="pfmTtl">
   <form id="pfmForm" class="pfm-box" autocomplete="off">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
