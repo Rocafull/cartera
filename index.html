@@ -92,6 +92,8 @@ button { font: inherit; color: inherit; }
 
 .mini-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative; background: var(--seg-bg); border-radius: 9px; padding: 2px; }
 .mini-seg button { position: relative; z-index: 1; border: 0; background: none; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; border-radius: 7px; transition: color .25s var(--spring); }
+.vista-seg { display: flex; justify-content: center; margin: 0 0 12px; }
+.vista-seg button { padding: 6px 16px; font-size: 14px; }
 .mini-seg button[aria-pressed="true"] { color: var(--fg); background: var(--seg-thumb); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 .src-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg2); cursor: pointer; }
 .rf-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--seg-bg); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--fg); cursor: pointer; }
@@ -272,6 +274,11 @@ html:not(.pfm-ok) body > *:not(#pfmLock) { visibility: hidden; }
 
 <main class="wrap">
   <section class="hero" aria-live="off">
+    <div class="mini-seg vista-seg" id="vistaSeg" role="group" aria-label="Cartera">
+      <button type="button" data-vista="todo" aria-pressed="false">Todo</button>
+      <button type="button" data-vista="madre" aria-pressed="false">Madre</button>
+      <button type="button" data-vista="mio" aria-pressed="false">Mía</button>
+    </div>
     <div class="lbl"><span id="lblTxt">Valor de la cartera</span><button type="button" class="chip" id="selChip" hidden aria-label="Quitar filtro de posición"><span id="selChipTxt"></span><span aria-hidden="true">×</span></button></div>
     <div class="big" id="big" role="text" aria-label="—"></div>
     <div class="delta" id="delta"></div>
@@ -415,6 +422,13 @@ const S = {
   ticks: [], ready: false, lastTick: null,
   mode: 'asset', key: (store.get('pf.fhkey') || CONFIG.finnhubKey || '').trim()
 };
+/* Pestañas Todo / Madre / Mía: owner de cada posición ('madre' por defecto). */
+const VISTA = ['todo', 'madre', 'mio'].includes(store.get('pf.vista')) ? store.get('pf.vista') : 'todo';
+CONFIG.positions = CONFIG.positions.filter(p => VISTA === 'todo' || (p.owner || 'madre') === VISTA);
+document.querySelectorAll('[data-vista]').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.vista === VISTA);
+  b.addEventListener('click', () => { if (b.dataset.vista !== VISTA) { store.set('pf.vista', b.dataset.vista); location.reload(); } });
+});
 const A = {}, ORDER = [];
 CONFIG.positions.forEach(p => {
   A[p.id] = Object.assign({}, p, { price: null, prev: null, ts: null, okAt: null, err: '', log: [], flash: 0 });
@@ -1466,7 +1480,7 @@ setInterval(() => { if (NEWS.ok && !document.hidden) renderNews(); }, 5000);   /
 window.__pf = { A, S, SRC, SNAP, total, dayChange, applyLatest, applySeries, applySnapHist, get view() { return VIEW; } };
 })();
 </script>
-<script type="application/json" id="cartera-cifrada">{"v": 1, "kdf": "PBKDF2-SHA256", "iter": 600000, "salt": "FyRKMBQHXmpcIa3YTzwUhQ==", "iv": "mpQ6cWSOUQVCiAoa", "ct": "52TvF9F8kdQWLU/ZNbfZZ3mJyMzo6xaxhQjKmU9J9hjdyd2swMSbpmkx/4JmdHQ425VJ/VQubRYulao+z5zaJr+B31/+aBiiEMy1IB+7uyWgc8TNKDdv7GUP/o2+I89vpw0j4QCBWH7IjA8LS5Fk8Fp7NDaNhMG0a6hdzwZxCM0rnasonSUN6tXCiO+OKJwTC1KX0Ks9ZWk3jtKLAUTKWQKLYvcH6TkWiC/eTKdLSN0tSHyCFk8JSWtprKs5PtTFNE8RG6Lk1ZqWbyswVs6EZOGFcYrPchFAha8ZbRAQ+Ahjq50cCTeHSrtE4zixKgNV1DLRMgtE96EIfck+WqgyCukgZVd3TeINhbdeV7fdAZKSTJxEW57ZTsOuxIcrktFHp6Bm0A7ThUqPREwR0MaNp8yBHFF3SAP1ST6wqnYgNhPUqa666N40cdKyLj6UHeeOQ9zt7P11eTdcY3sxRkbn63y3Or4msPbsz/mnbW0NMr1TqFddLpAXrAlCunXIXmxfcVEOdkV/3yqqC5w7Lp6/fhzDlHVD3/TYN+4KnO00UYXmGVOxahVR5LY6Hji/KQQwHbQTuOb4aXXROhpSFjYh3WxY73RQJ3Nd8mC6vz6VDQGR5L8NBScrIlJM04eltaIibGGXm3pzT8TfgaK4E2uYM/UmyI0ZfvMNL19y1CifKWPq7NCfJ8p2ATJejxmCo+cndYmz24dwzrh2HEuz2vDXntums9aYoDafjo47gys+uDS68ZgcKXEhvOrQm6GvAg7K3TgBIJ2Xw2HNnIjn7p+4Hoj4TVRVS91ODpNsGRJ95UwlpD00dHCd4bEqf1+fSZeFVlVvCgDOJmhqSsRnrindj99ecvUXOZ0cQvf6PotTU2F3VpECet8ZjlyAi+RBDI4FDddtqyMpeQaCsKBQWnxGe4BYnQEGjzpW2gl2BzEyLNWTEviCI2fJIz45gKyzLeJOGW6h/UwzZKR1UcjX/Bx/AaTMkw/mV8i7fDFkK/NfSMnClGUFc7VvaZS0k1L9mCTU/cLG1kp7KgffdEWxt1bcVmuR0lWLl3wtx6b7JzaWBg3B7WIu808EcZMWpllMtgZqiCk53Z2F603Geb7DEarbkgZXbmnV9EgEtNgRT1frCeBMixF8LcdJM/9u3XdFt+QnYOSGHNbLY66lXlY1x3+QXCfkMyATGD/mfB86962abXmGIgJHurQTpffBj/L608ZSYYhlB/jvB2K1Uwd5+35ZX2qCcHI8IOqvqafsfRuicl44yRUQewVKezrZrTukvNoz559JUmUiDNAQKpR5HbmcyGEjj4wYe6VhzIlY6/Ik9jNWyhtl4S+qQeGD/6V02TnpfIHwqBmZdUu/rhoW6IF3D9zzJFqDp/p3pjHnTqyCZ94ZpUORf3MSUtb6/JpQtx8Yr+qFTyQsQTRzJAeZ96M3U7/8DhFJEgiBUm6LO74qJmYwSe4oX1YN5HapsIkTKG5IBd+Cx5vUrP7QouM//2U5S3mfKSSCDWdfq75CO118WxRKw/w2P6vWs2zBZOTWUkOt1JRCiBHWT2JftfTzSttUddSV+w81QuquLrqFbmBmsXIOr+PNCtxwDyxD8JkMawfkIFpg8TvMRN7RQM9qDSjR8zXSBc2Tmzfj4a/z8F3S7VxC1wHJWoPcWbJjgCUb0uZQJRplVne2fx4uHiy6NEKTUM9rPawnvhBSmUnLhj5zMKtWfI+egwMREPUrfoVoOa5aAsAXxndFg6lOmCSzdzWuJcJ0scQUa73g3FpPExdqRxM8wYj1StzRWRz6vuSkPUKSiuAQcRwHXK4KkQnIpg=="}</script>
+<script type="application/json" id="cartera-cifrada">{"v": 1, "kdf": "PBKDF2-SHA256", "iter": 600000, "salt": "b9gCetpdze1pk1P5Ltf8Jg==", "iv": "4uv5xgBDMrRxGeec", "ct": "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"}</script>
 <div id="pfmLock" class="pfm-lock" data-wait role="dialog" aria-modal="true" aria-labelledby="pfmTtl">
   <form id="pfmForm" class="pfm-box" autocomplete="off">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
